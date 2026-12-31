@@ -5790,7 +5790,7 @@ public class RoceGameTests {
                 h.assertTrue(left.size() == 2, "no units to stop with");
                 com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
                 h.assertTrue(left.stream().noneMatch(net.minecraft.world.entity.Entity::isAlive), "stop left the units");
-                com.solegendary.reignofnether.sandbox.TriggerServerEvents.removeLast(level);
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.remove(level, com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).size() - 1);
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).size() == 1, "remove");
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.setText(level, 0, "Hold the hill")
                         && com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).get(0).text().equals("Hold the hill"), "text");
@@ -5929,5 +5929,53 @@ public class RoceGameTests {
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
         com.solegendary.reignofnether.sandbox.CampaignFreeze.set(level.getServer(), false, null);
         clearLeftovers(level);
+    }
+
+    @GameTest(template = "empty", batch = "roce_editing", timeoutTicks = 200)
+    public static void campaignTriggersCanBeEditedAndReordered(GameTestHelper h) {
+        var level = h.getLevel();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        for (int i = 0; i < 4; i++) com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, named("t" + i, i - 1));   // a chain
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.move(level, 1, 1);
+        h.assertTrue(chain(level).equals("t0:-1 t2:2 t1:0 t3:1"), "move " + chain(level));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.remove(level, 2);
+        h.assertTrue(chain(level).equals("t0:-1 t2:0 t3:1"), "remove " + chain(level));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.update(level, 0, named("first", 2));      // would wait in a circle
+        h.assertTrue(chain(level).equals("first:-1 t2:0 t3:1"), "circle " + chain(level));
+        var off = new com.solegendary.reignofnether.sandbox.Trigger(com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER,
+                BlockPos.ZERO, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, BlockPos.ZERO, 0, 1, -1, "", "off", false);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.update(level, 0, off);
+        var saved = com.solegendary.reignofnether.sandbox.Trigger.load(off.save());
+        h.assertTrue(saved.equals(off), "save and load " + saved);
+        var lacking = new com.solegendary.reignofnether.sandbox.Trigger(com.solegendary.reignofnether.sandbox.Trigger.Condition.ENTER,
+                BlockPos.ZERO, 4, com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, BlockPos.ZERO, 0, 1, -1, "");
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.update(level, 2, lacking);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "edit_a");
+        h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.running(), "started with a place missing");
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.remove(level, 2);
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "edit_a");
+        int[] t = {0};
+        h.onEachTick(() -> {
+            if (++t[0] < 80) return;
+            h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(0), "a switched off trigger fired");
+            h.assertTrue(!com.solegendary.reignofnether.sandbox.TriggerServerEvents.hasFired(1), "it did not wait");
+            h.succeed();
+        });
+    }
+
+    private static com.solegendary.reignofnether.sandbox.Trigger named(String name, int after) {
+        return new com.solegendary.reignofnether.sandbox.Trigger(com.solegendary.reignofnether.sandbox.Trigger.Condition.TIMER,
+                BlockPos.ZERO, 1, com.solegendary.reignofnether.sandbox.Trigger.Action.MESSAGE, BlockPos.ZERO, 0, 1, after, "", name, true);
+    }
+
+    private static String chain(net.minecraft.server.level.ServerLevel level) {
+        return com.solegendary.reignofnether.sandbox.TriggerServerEvents.triggers(level).stream()
+                .map(t -> t.name() + ":" + t.after()).collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    @AfterBatch(batch = "roce_editing") public static void clearAfterEditing(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        com.solegendary.reignofnether.sandbox.CampaignFreeze.set(level.getServer(), false, null);
     }
 }

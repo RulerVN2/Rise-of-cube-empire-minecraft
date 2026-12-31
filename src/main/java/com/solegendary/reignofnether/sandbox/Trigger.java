@@ -13,9 +13,16 @@ import net.minecraft.network.FriendlyByteBuf;
  * @param amount number of units, or of each resource
  * @param after  index of an earlier trigger that must have fired first, or -1
  * @param text   the author's own message, or empty for the default one
+ * @param name   what the author calls it, or empty
+ * @param enabled a switched off trigger never fires
  */
 public record Trigger(Condition condition, BlockPos area, int value, Action action, BlockPos point, int unit, int amount,
-                      int after, String text) {
+                      int after, String text, String name, boolean enabled) {
+    public Trigger(Condition condition, BlockPos area, int value, Action action, BlockPos point, int unit, int amount,
+                   int after, String text) {
+        this(condition, area, value, action, point, unit, amount, after, text, "", true);
+    }
+
     public enum Condition {
         TIMER, ENTER, CLEARED, LOST;
         public boolean needsArea() { return this == ENTER || this == CLEARED; }
@@ -33,7 +40,16 @@ public record Trigger(Condition condition, BlockPos area, int value, Action acti
     public String unitName() { return UNITS[Math.floorMod(unit, UNITS.length)]; }
 
     public Trigger withText(String message) {
-        return new Trigger(condition, area, value, action, point, unit, amount, after, message);
+        return new Trigger(condition, area, value, action, point, unit, amount, after, message, name, enabled);
+    }
+
+    public Trigger withAfter(int earlier) {
+        return new Trigger(condition, area, value, action, point, unit, amount, earlier, text, name, enabled);
+    }
+
+    /** a place it needs has not been picked on the map yet */
+    public boolean incomplete() {
+        return condition.needsArea() && area.equals(BlockPos.ZERO) || action.needsPoint() && point.equals(BlockPos.ZERO);
     }
 
     public CompoundTag save() {
@@ -47,13 +63,16 @@ public record Trigger(Condition condition, BlockPos area, int value, Action acti
         tag.putInt("amount", amount);
         tag.putInt("after", after);
         tag.putString("text", text);
+        tag.putString("name", name);
+        tag.putBoolean("enabled", enabled);
         return tag;
     }
 
     public static Trigger load(CompoundTag tag) {
         return new Trigger(Condition.values()[tag.getInt("condition")], BlockPos.of(tag.getLong("area")), tag.getInt("value"),
                 Action.values()[tag.getInt("action")], BlockPos.of(tag.getLong("point")), tag.getInt("unit"), tag.getInt("amount"),
-                tag.getInt("after"), tag.getString("text"));
+                tag.getInt("after"), tag.getString("text"), tag.getString("name"),
+                !tag.contains("enabled") || tag.getBoolean("enabled"));
     }
 
     public void write(FriendlyByteBuf buf) { buf.writeNbt(save()); }

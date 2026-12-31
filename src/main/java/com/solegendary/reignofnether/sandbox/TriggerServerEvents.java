@@ -93,17 +93,48 @@ public class TriggerServerEvents {
     public static void add(ServerLevel level, Trigger t) {
         Store s = store(level);
         if (running() || s.triggers.size() >= MAX_TRIGGERS) return;
-        int after = t.after() >= 0 && t.after() < s.triggers.size() ? t.after() : -1;
-        s.triggers.add(new Trigger(t.condition(), t.area(), Math.max(1, Math.min(t.value(), 3600)), t.action(), t.point(), t.unit(),
-                Math.max(1, Math.min(t.amount(), t.action().needsPoint() ? MAX_UNITS : 100_000)), after, clip(t.text())));
+        s.triggers.add(sanitise(s.triggers, s.triggers.size(), t));
         changed(level);
     }
 
-    public static void removeLast(ServerLevel level) {
+    public static void update(ServerLevel level, int index, Trigger t) {
         Store s = store(level);
-        if (running() || s.triggers.isEmpty()) return;
-        s.triggers.remove(s.triggers.size() - 1);
+        if (running() || index < 0 || index >= s.triggers.size()) return;
+        s.triggers.set(index, sanitise(s.triggers, index, t));
         changed(level);
+    }
+
+    /** triggers that waited for the removed one wait for whatever it waited for */
+    public static void remove(ServerLevel level, int index) {
+        Store s = store(level);
+        if (running() || index < 0 || index >= s.triggers.size()) return;
+        int earlier = s.triggers.remove(index).after();
+        int heir = earlier > index ? earlier - 1 : earlier;
+        s.triggers.replaceAll(t -> t.after() == index ? t.withAfter(heir) : t.after() > index ? t.withAfter(t.after() - 1) : t);
+        changed(level);
+    }
+
+    /** swaps a trigger with its neighbour, keeping who waits for whom */
+    public static void move(ServerLevel level, int index, int by) {
+        Store s = store(level);
+        int other = index + by;
+        if (running() || Math.abs(by) != 1 || index < 0 || index >= s.triggers.size() || other < 0 || other >= s.triggers.size()) return;
+        Collections.swap(s.triggers, index, other);
+        s.triggers.replaceAll(t -> t.after() == index ? t.withAfter(other) : t.after() == other ? t.withAfter(index) : t);
+        changed(level);
+    }
+
+    private static Trigger sanitise(List<Trigger> list, int index, Trigger t) {
+        int after = t.after();
+        if (after < 0 || after >= list.size() || after == index) after = -1;
+        for (int i = after, steps = 0; i >= 0 && i < list.size(); i = list.get(i).after())       // no waiting in a circle
+            if (i == index || ++steps > list.size()) {
+                after = -1;
+                break;
+            }
+        return new Trigger(t.condition(), t.area(), Math.max(1, Math.min(t.value(), 3600)), t.action(), t.point(), t.unit(),
+                Math.max(1, Math.min(t.amount(), t.action().needsPoint() ? MAX_UNITS : 100_000)), after, clip(t.text()),
+                clip(t.name()), t.enabled());
     }
 
     public static void clear(ServerLevel level) {
@@ -130,7 +161,8 @@ public class TriggerServerEvents {
 
     public static void start(ServerLevel level, String player) {
         stop();
-        if (triggers(level).isEmpty()) return;
+        if (triggers(level).stream().noneMatch(Trigger::enabled) || triggers(level).stream().anyMatch(t -> t.enabled() && t.incomplete()))
+            return;                                                         // the menu says which one lacks a place
         lastEnd = null;
         side = player;
         world = level;
@@ -171,10 +203,11 @@ public class TriggerServerEvents {
         List<Trigger> list = triggers(world);
         for (int i = 0; i < list.size() && !finished; i++) {
             Trigger t = list.get(i);
-            if (fired.containsKey(i) || (t.after() >= 0 && !fired.containsKey(t.after()))) continue;
+            if (!t.enabled() || fired.containsKey(i) || (t.after() >= 0 && !fired.containsKey(t.after()))) continue;
             if (holds(i, t)) {
                 fired.put(i, ticks);
                 run(t);
+                if (world != null) world.getServer().getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
             }
         }
     }
@@ -243,7 +276,6 @@ public class TriggerServerEvents {
                 lastEnd = t.action();
                 finished = true;
                 if (wasFrozen) CampaignFreeze.set(world.getServer(), true, side);
-                world.getServer().getPlayerList().getPlayers().forEach(TriggerServerEvents::sync);
             }
         }
     }
@@ -286,7 +318,7 @@ public class TriggerServerEvents {
 
     public static void sync(ServerPlayer player) {
         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),
-                new TriggerSyncPacket(running(), finished, CampaignFreeze.frozen(), new ArrayList<>(triggers(player.serverLevel()))));
+                new TriggerSyncPacket(running(), finished, CampaignFreeze.frozen(), new ArrayList<>(triggers(player.serverLevel())), new ArrayList<>(fired.keySet())));
     }
 
     /** /roce-trigger text <number> <message>: the author's own words for a trigger */

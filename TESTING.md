@@ -5716,3 +5716,16 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
   Center blown up with TNT during a test came back whole, at full health and selectable.
 - Not tested: Nether buildings and their spread, portals, beacons, upgraded or custom buildings, half-built ones, very
   large maps, two players.
+
+## ron-core: trigger editor window (trial)
+
+- The Triggers tab now has three buttons: campaign setup, open the editor, test/stop. The editor lists the triggers on the
+  left (new, copy, delete, up, down, on/off) and shows the chosen one on the right as "when / then", with a name and a
+  message typed in text boxes. Areas and spawn points are picked on the map; right click cancels.
+- On the map the chosen trigger's rings are outlined in white, with a line from the spawn point to the area.
+- While testing, the list marks which triggers have fired and which are waiting, and the editor is read only.
+- A trigger lacking a place is marked "!" and the test does not start until it has one.
+- Tested: game test (reorder and delete keep the "after" links, no waiting in a circle, switched off, missing place,
+  save and load); real client by mouse in English and Vietnamese (new, typing, turning choices both ways, picking a
+  place, move, delete, message saved, test from the window).
+- Not tested: two authors editing at once, small windows or other GUI scales, a list long enough to scroll.

@@ -3,6 +3,7 @@ package com.solegendary.reignofnether.sandbox;
 import com.solegendary.reignofnether.ReignOfNether;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.cursor.CursorClientEvents;
+import com.solegendary.reignofnether.guiscreen.TopdownGui;
 import com.solegendary.reignofnether.hud.HudClientEvents;
 import com.solegendary.reignofnether.hud.buttons.Button;
 import com.solegendary.reignofnether.keybinds.Keybinding;
@@ -28,40 +29,68 @@ import java.util.List;
 
 import static com.solegendary.reignofnether.util.MiscUtil.fcs;
 
-/** ROCE: the sandbox trigger menu: pick a condition and an action, click the places on the map, test. */
+/** ROCE: the sandbox trigger tab: opens the editor, picks places on the map, shows the triggers and runs the test. */
 public class TriggerClientEvents {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final String KEY = "sandbox.reignofnether.trigger.";
-    private static final int[] SECONDS = { 5, 15, 30, 60, 120, 300 }, RADII = { 4, 8, 12, 20 };
-    private static final int[] COUNTS = { 3, 5, 10, 20 }, AMOUNTS = { 100, 300, 500, 1000 };
-
     private static List<Trigger> triggers = new ArrayList<>();
+    private static List<Integer> fired = new ArrayList<>();
     private static boolean running = false, finished = false, frozen = false;
+    private static int selected = 0;
 
-    private static int condition = 0, action = 0, value = 1, amount = 1, unit = 0, after = -1;
-    /** what the next click on the map sets: nothing, the condition's area or the action's point */
-    private enum Placing { NONE, AREA, POINT }
+    /** what the next click on the map sets: nothing, the chosen trigger's area or its spawn point */
+    enum Placing { NONE, AREA, POINT }
     private static Placing placing = Placing.NONE;
-    private static BlockPos area = BlockPos.ZERO;
     private static boolean menuOpen = false;
 
-    public static void receive(boolean isRunning, boolean isFinished, boolean isFrozen, List<Trigger> list) {
+    public static void receive(boolean isRunning, boolean isFinished, boolean isFrozen, List<Trigger> list, List<Integer> done) {
+        boolean changed = running != isRunning || !triggers.equals(list) || !fired.equals(done);
         running = isRunning;
         finished = isFinished;
         frozen = isFrozen;
-        triggers = list;
-        if (after >= triggers.size()) after = -1;
+        triggers = new ArrayList<>(list);
+        fired = done;
+        select(selected);
+        if (changed && MC.screen instanceof TriggerScreen screen) screen.reload();
     }
 
-    private static Trigger.Condition condition() { return Trigger.Condition.values()[condition]; }
-    private static Trigger.Action action() { return Trigger.Action.values()[action]; }
+    static List<Trigger> triggers() { return triggers; }
+    static boolean running() { return running; }
+    static boolean fired(int i) { return fired.contains(i); }
+    static int selected() { return selected; }
+    static void select(int i) { selected = Math.max(0, Math.min(i, triggers.size() - 1)); }
 
-    private static int value() {
-        int[] list = condition() == Trigger.Condition.TIMER ? SECONDS : RADII;
-        return list[value % list.length];
+    // the editor's changes: shown at once, then confirmed by the server's answer
+    static void put(int i, Trigger t) {
+        if (i < 0 || i >= triggers.size()) return;
+        triggers.set(i, t);
+        TriggerPacket.update(i, t);
     }
 
-    private static int amount() { return action().needsPoint() ? COUNTS[amount % COUNTS.length] : AMOUNTS[amount % AMOUNTS.length]; }
+    static void append(Trigger t) {
+        if (triggers.size() >= TriggerServerEvents.MAX_TRIGGERS) return;
+        triggers.add(t);
+        selected = triggers.size() - 1;
+        TriggerPacket.add(t);
+    }
+
+    static void delete(int i) {
+        if (i < 0 || i >= triggers.size()) return;
+        TriggerPacket.remove(i);
+        triggers.remove(i);
+        select(i);
+    }
+
+    static void shift(int i, int by) {
+        if (i + by < 0 || i + by >= triggers.size()) return;
+        TriggerPacket.move(i, by);
+        selected = i + by;          // the server renumbers who waits for whom and sends the list back
+    }
+
+    static void pick(int i, Placing what) {
+        select(i);
+        placing = what;
+    }
 
     private static boolean showing() {
         return MC.level != null && MC.player != null && OrthoviewClientEvents.isEnabled()
@@ -80,37 +109,16 @@ public class TriggerClientEvents {
         if (!running)
             buttons.add(press("Campaign setup", frozen ? "block/blue_ice" : "item/snowball", frozen,
                     () -> TriggerPacket.send(frozen ? TriggerPacket.Op.UNFREEZE : TriggerPacket.Op.FREEZE), KEY + (frozen ? "unfreeze" : "freeze")));
-        buttons.add(cycle("Trigger condition", "item/clock_00", () -> condition = step(condition, 1, 4),
-                () -> condition = step(condition, -1, 4), I18n.get(KEY + "when", I18n.get(KEY + "condition." + condition().name().toLowerCase()))));
-        buttons.add(cycle("Trigger action", "item/firework_rocket", () -> action = step(action, 1, 6),
-                () -> action = step(action, -1, 6), I18n.get(KEY + "then", I18n.get(KEY + "action." + action().name().toLowerCase()))));
-        if (condition() != Trigger.Condition.LOST)
-            buttons.add(cycle("Trigger value", "item/repeater", () -> value = step(value, 1, 12), () -> value = step(value, -1, 12),
-                    I18n.get(KEY + (condition() == Trigger.Condition.TIMER ? "seconds" : "radius"), value())));
-        if (action().needsPoint())
-            buttons.add(cycle("Trigger unit", "item/iron_sword", () -> unit = step(unit, 1, Trigger.UNITS.length),
-                    () -> unit = step(unit, -1, Trigger.UNITS.length),
-                    I18n.get("entity.reignofnether." + Trigger.UNITS[unit])));
-        if (action().needsPoint() || action() == Trigger.Action.RESOURCES)
-            buttons.add(cycle("Trigger amount", "item/bundle", () -> amount = step(amount, 1, 4), () -> amount = step(amount, -1, 4),
-                    I18n.get(KEY + "amount", amount())));
-        buttons.add(cycle("Trigger after", "item/lead", () -> after = after + 1 >= triggers.size() ? -1 : after + 1,
-                () -> after = after < 0 ? triggers.size() - 1 : after - 1,
-                after < 0 ? I18n.get(KEY + "after_none") : I18n.get(KEY + "after", after + 1)));
-        buttons.add(press("Trigger add", "item/writable_book", placing != Placing.NONE, TriggerClientEvents::beginAdd, KEY + "add"));
-        buttons.add(press("Trigger remove", "item/shears", false, () -> TriggerPacket.send(TriggerPacket.Op.REMOVE_LAST), KEY + "remove"));
-        buttons.add(press("Trigger clear", "item/barrier", false, () -> TriggerPacket.send(TriggerPacket.Op.CLEAR), KEY + "clear"));
+        buttons.add(press("Trigger editor", "item/writable_book", false, () -> {
+            placing = Placing.NONE;
+            TriggerPacket.send(TriggerPacket.Op.REQUEST);
+            MC.setScreen(new TriggerScreen());
+        }, KEY + "open"));
         buttons.add(press("Trigger test", running ? "block/redstone_torch" : "block/lever", running, () -> {
             placing = Placing.NONE;
             TriggerPacket.send(running ? TriggerPacket.Op.STOP : TriggerPacket.Op.START);
         }, KEY + (running ? "stop" : "test")));
         return buttons;
-    }
-
-    private static int step(int i, int by, int size) { return Math.floorMod(i + by, size); }
-
-    private static Button cycle(String name, String texture, Runnable left, Runnable right, String line) {
-        return button(name, texture, false, left, right, List.of(fcs(line, true), fcs(I18n.get("sandbox.reignofnether.terrain.cycle"))));
     }
 
     private static Button press(String name, String texture, boolean selected, Runnable left, String key) {
@@ -123,43 +131,28 @@ public class TriggerClientEvents {
                 (Keybinding) null, () -> selected, () -> false, () -> true, left, right, tips);
     }
 
-    private static void beginAdd() {
-        if (running || placing != Placing.NONE) {
-            placing = Placing.NONE;
-            return;
-        }
-        area = BlockPos.ZERO;
-        if (condition().needsArea()) placing = Placing.AREA;
-        else if (action().needsPoint()) placing = Placing.POINT;
-        else finish(BlockPos.ZERO);
-    }
-
-    private static void finish(BlockPos point) {
-        TriggerPacket.add(new Trigger(condition(), area, value(), action(), point, unit, amount(), after, ""));
-        placing = Placing.NONE;
-    }
-
     // ---- the map ----
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPress(ScreenEvent.MouseButtonPressed.Pre evt) {
-        if (!showing() || placing == Placing.NONE || HudClientEvents.isMouseOverAnyButtonOrHud()) return;
+        if (!showing() || placing == Placing.NONE || !(evt.getScreen() instanceof TopdownGui)
+                || HudClientEvents.isMouseOverAnyButtonOrHud()) return;
         evt.setCanceled(true);
-        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_2) placing = Placing.NONE;
-        if (evt.getButton() != GLFW.GLFW_MOUSE_BUTTON_1) return;
-        BlockPos at = CursorClientEvents.getPreselectedBlockPos();
-        if (placing == Placing.AREA) {
-            area = at;
-            if (action().needsPoint()) placing = Placing.POINT;
-            else finish(BlockPos.ZERO);
-        } else
-            finish(at);
+        if (evt.getButton() != GLFW.GLFW_MOUSE_BUTTON_1 && evt.getButton() != GLFW.GLFW_MOUSE_BUTTON_2) return;
+        if (evt.getButton() == GLFW.GLFW_MOUSE_BUTTON_1 && selected < triggers.size()) {
+            Trigger t = triggers.get(selected);
+            BlockPos at = CursorClientEvents.getPreselectedBlockPos();
+            put(selected, new Trigger(t.condition(), placing == Placing.AREA ? at : t.area(), t.value(), t.action(),
+                    placing == Placing.POINT ? at : t.point(), t.unit(), t.amount(), t.after(), t.text(), t.name(), t.enabled()));
+        }
+        placing = Placing.NONE;          // picked, or cancelled with the right button: back to the editor
+        MC.setScreen(new TriggerScreen());
     }
 
     /** the list of triggers, and what the next click will do */
     @SubscribeEvent
     public static void onDrawScreen(ScreenEvent.Render.Post evt) {
-        if (!showing()) {
+        if (!showing() || !(evt.getScreen() instanceof TopdownGui)) {
             if (SandboxClientEvents.sandboxMenuType != SandboxMenuType.TRIGGERS) {
                 menuOpen = false;
                 placing = Placing.NONE;
@@ -169,7 +162,7 @@ public class TriggerClientEvents {
         List<String> lines = new ArrayList<>();
         lines.add(I18n.get(KEY + (finished ? "list_finished" : running ? "list_running" : frozen ? "list_frozen" : "list")));
         for (int i = 0; i < triggers.size(); i++) lines.add(describe(i, triggers.get(i)));
-        if (!running && !triggers.isEmpty()) lines.add(I18n.get(KEY + "list_hint"));
+        if (triggers.isEmpty()) lines.add(I18n.get(KEY + "empty"));
         if (placing != Placing.NONE) lines.add(I18n.get(KEY + (placing == Placing.AREA ? "click_area" : "click_point")));
         Font font = MC.font;
         var graphics = evt.getGuiGraphics();
@@ -194,14 +187,8 @@ public class TriggerClientEvents {
     }
 
     private static String describe(int i, Trigger t) {
-        String when = I18n.get(KEY + "condition." + t.condition().name().toLowerCase());
-        if (t.condition() == Trigger.Condition.TIMER) when += " " + t.value() + "s";
-        String then = I18n.get(KEY + "action." + t.action().name().toLowerCase());
-        if (t.action().needsPoint()) then += ": " + t.amount() + " " + I18n.get("entity.reignofnether." + t.unitName());
-        if (t.action() == Trigger.Action.RESOURCES) then += " +" + t.amount();
-        String wait = t.after() >= 0 ? I18n.get(KEY + "after", t.after() + 1) + ", " : "";
-        String line = (i + 1) + ". " + wait + when + " → " + then;
-        return t.text().isEmpty() ? line : line + " \"" + t.text() + "\"";
+        String mark = !t.enabled() ? "§8○ " : t.incomplete() ? "§c! " : running ? (fired(i) ? "§a✔ " : "§e… ") : "";
+        return mark + TriggerScreen.title(i);
     }
 
     @SubscribeEvent
@@ -210,19 +197,30 @@ public class TriggerClientEvents {
         // all the numbers first: drawing text flushes the line buffer, which would lose rings drawn before it
         for (int i = 0; i < triggers.size(); i++) {
             Trigger t = triggers.get(i);
-            if (t.condition().needsArea()) label(evt, t.area(), String.valueOf(i + 1), 0xFFFFD83D);
-            if (t.action().needsPoint())
+            if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO)) label(evt, t.area(), String.valueOf(i + 1), 0xFFFFD83D);
+            if (t.action().needsPoint() && !t.point().equals(BlockPos.ZERO))
                 label(evt, t.point(), String.valueOf(i + 1), t.action() == Trigger.Action.ATTACK_WAVE ? 0xFFFF5050 : 0xFF60FF60);
         }
-        for (Trigger t : triggers) {
-            if (t.condition().needsArea()) ring(evt, t.area(), t.value(), 1, 0.85f, 0.2f);
-            if (t.action().needsPoint()) {
+        for (int i = 0; i < triggers.size(); i++) {
+            Trigger t = triggers.get(i);
+            boolean mine = i == selected;
+            if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO)) {
+                ring(evt, t.area(), t.value(), 1, 0.85f, 0.2f);
+                if (mine) ring(evt, t.area(), t.value() + 0.4, 1, 1, 1);
+            }
+            if (t.action().needsPoint() && !t.point().equals(BlockPos.ZERO)) {
                 boolean enemy = t.action() == Trigger.Action.ATTACK_WAVE;
                 ring(evt, t.point(), 2.5, enemy ? 1 : 0.3f, enemy ? 0.25f : 1, 0.25f);
+                if (mine) {
+                    ring(evt, t.point(), 2.9, 1, 1, 1);
+                    if (t.condition().needsArea() && !t.area().equals(BlockPos.ZERO))
+                        MyRenderer.drawLine(evt.getPoseStack(), null, Vec3.atCenterOf(t.point()).add(0, 0.7, 0),
+                                Vec3.atCenterOf(t.area()).add(0, 0.7, 0), 1, enemy ? 0.25f : 1, 0.25f, 1);
+                }
             }
         }
-        if (placing != Placing.NONE && !HudClientEvents.isMouseOverAnyButtonOrHud())
-            ring(evt, CursorClientEvents.getPreselectedBlockPos(), placing == Placing.AREA ? value() : 2.5, 1, 1, 1);
+        if (placing != Placing.NONE && !HudClientEvents.isMouseOverAnyButtonOrHud() && selected < triggers.size())
+            ring(evt, CursorClientEvents.getPreselectedBlockPos(), placing == Placing.AREA ? triggers.get(selected).value() : 2.5, 1, 1, 1);
     }
 
     private static void ring(RenderLevelStageEvent evt, BlockPos c, double radius, float red, float green, float blue) {
