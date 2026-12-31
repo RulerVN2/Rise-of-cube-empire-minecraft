@@ -5647,3 +5647,13 @@ Checked: GameTest `ancientFortTrainsTheWarden` (trained, paid for, comes out, wa
 ## ron-core: Nether Guard damage
 
 - Nether Guard damage 4 -> 6 (owner asked for +2). Game tests and unit tests run; no balance match-ups.
+
+## ron-core: elite ships shell soldiers ashore
+
+- Steam Submarine, Raider Flagship, Nether Cruiser and Ancient Caravel use their siege weapon on land units too: ordered, or
+  by themselves when no enemy ship is about and the soldiers are within reach. Their own side takes no damage. The Witch
+  Destroyer has no siege weapon and a submarine under water cannot fire its deck gun, so neither shells soldiers.
+- Removed repeated ship lines in en_us.json.
+- Tested: game tests (six new ones); in the real client and server: bombardment of 40 soldiers, a fight with every ship,
+  25 ships with their modes kept over a server restart, mean tick under 11 ms.
+- Not tested: balance against armies with real matches, two players.
