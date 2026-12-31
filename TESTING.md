@@ -5775,3 +5775,9 @@ Fixed: Steam Submarine, Raider Flagship, Witch Destroyer and Nether Cruiser were
 
 Checked: GameTests `campaignEnemiesGuardPatrolAndAttack` and `campaignTrainedEnemiesFollowTheirOrders` (attack-move, guard, patrol, hunt, one target); a look at the groups of 300 hunting units measured 2.3 ms, once a second; all GameTests in a clean copy; real client in English with a mouse: the order fields, choosing a unit as the target, five enemies attacking it in a test run, the unit rows of the five factions, placing the Steam Submarine and the Ancient Caravel on water.
 Not checked: patrol and guard by eye in a real client, orders for ships, two players, a saved map reloaded with these orders, frame rate with large groups.
+
+## ron-core: each shipyard's tier 4 warship is built in a test
+
+GameTests now build all five: Steam Submarine, Raider Flagship, Witch Destroyer, Nether Cruiser and Ancient Caravel are each refused without their faction's greatest building and launched with it. No game code changed.
+
+Checked: all GameTests in a clean copy. Not checked: building them by hand in a real client.
