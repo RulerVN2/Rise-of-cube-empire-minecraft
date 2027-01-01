@@ -5746,4 +5746,34 @@ public class RoceGameTests {
             }
         });
     }
+
+
+
+
+
+    /** A Rocket Soldier shooting from a tower hits what stands below: its rockets used to burst on the tower's own floor. */
+    @GameTest(template = "empty", batch = "roce_garrison_shell", timeoutTicks = 600)
+    public static void rocketSoldierShootsFromATower(GameTestHelper h) {
+        flatArea(h, 60, 30);
+        var lv = h.getLevel();
+        var tower = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.WATCHTOWER, h.absolutePos(new BlockPos(10, 1, 8)), "gs_a");
+        standing(lv, tower);
+        int ground = h.absolutePos(new BlockPos(0, 1, 0)).getY();
+        var unit = (net.minecraft.world.entity.Mob) UnitServerEvents.spawnMob(EntityRegistrar.ROCKET_SOLDIER_UNIT.get(), lv, new BlockPos(tower.maxCorner.getX() + 3, ground, tower.centrePos.getZ()), "gs_a");
+        var foe = new net.minecraft.world.entity.Mob[1];
+        h.runAfterDelay(6, () -> new UnitActionItem("gs_a", com.solegendary.reignofnether.unit.UnitAction.GARRISON, -1, new int[]{unit.getId()}, tower.originPos, BlockPos.ZERO).action(lv));
+        h.runAfterDelay(100, () -> {
+            foe[0] = (net.minecraft.world.entity.Mob) tough(UnitServerEvents.spawnMob(EntityRegistrar.MILITIA_UNIT.get(), lv, new BlockPos(tower.maxCorner.getX() + 5, ground, tower.centrePos.getZ()), "gs_b"));
+            foe[0].setNoAi(true);
+        });
+        h.runAfterDelay(400, () -> {
+            float lost = foe[0].getMaxHealth() - foe[0].getHealth();
+            boolean inside = com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.getGarrison((com.solegendary.reignofnether.unit.interfaces.Unit) unit) == tower;
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[garrison-shell] inside {}, target lost {}", inside, lost);
+            forget(tower);
+            h.assertTrue(inside && lost >= 10, "inside " + inside + ", the target only lost " + lost);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_garrison_shell") public static void clearAfterGarrisonShell(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 }
