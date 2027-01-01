@@ -162,6 +162,11 @@ public class Buildings {
     public static final PiglinMarket PIGLIN_MARKET = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "piglin_market"), new PiglinMarket());
     public static final VillagerMarket VILLAGER_MARKET = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "villager_market"), new VillagerMarket());
 
+    /** ROCE: scenery for map authors, in the order of the panel */
+    public static final java.util.List<SceneryBuilding> SCENERY = SceneryBuilding.catalogue().stream()
+            .map(e -> register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, e.id()), new SceneryBuilding(e)))
+            .toList();
+
     private static <T extends Building> T register(ResourceLocation id, T building) {
         return Registry.register(ReignOfNetherRegistries.BUILDING, id, building);
     }

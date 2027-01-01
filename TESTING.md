@@ -5850,3 +5850,9 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - A first Villager campaign mission, built by `tools/campaign/MapBuild.java`: free Oakfield, save Riverside and free an Iron Golem (both optional), destroy the Great Tent of the Illager war camp.
 - Played through on a server with scripted orders: the objectives, the raid, the captain and the victory fired. Not tried: a person building and fighting, the two defeat endings, single player.
 - Seen on the way: a long attack-move order does not find the bridges and the units stop at the river bank.
+
+## ron-core: 65 scenery buildings in the map editor (experimental)
+- The owner's four neutral building packs (outposts 20, village life 20, crown and faith 20, command halls 5) are in the sandbox building panel, on a second row of tabs. They are scenery: they have no function and no faction can build them. `tools/import_scenery.py` converts the packs.
+- Tried on a server: all 65 built with every block in its exact state, and were still there after a restart. Tried on a client: the tabs, the pictures, the size line, and one building (Crown Palace) previewed and placed by clicking.
+- Fixed on the way: mushroom stem walls (Wayside Tavern) never counted as placed; the client needs its own copy of each structure.
+- Not tried: the other 64 by clicking, rotated placing, placing over water (Free Port), attacking them, two players.

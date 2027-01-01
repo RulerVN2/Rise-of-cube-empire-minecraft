@@ -317,6 +317,8 @@ public class Factions {
 		registerBuildings(NEUTRAL, Buildings.HEALING_FOUNTAIN, Keybindings.abilitySlot2);
 		registerBuildings(NEUTRAL, Buildings.END_PORTAL, Keybindings.abilitySlot3);
 		registerBuildings(NEUTRAL, Buildings.NEUTRAL_TRANSPORT_PORTAL, Keybindings.abilitySlot4);
+		for (Building scenery : Buildings.SCENERY)          // ROCE: no buttons of their own, the building panel lists them
+			registerBuilding(NEUTRAL, scenery);
 
 		/*
 		if (FMLEnvironment.dist.isClient())

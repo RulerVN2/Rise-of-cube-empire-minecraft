@@ -6,6 +6,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -500,6 +503,26 @@ public class RoceContentTest {
         List<String> l = new ArrayList<>();
         while (m.find()) l.add(m.group(1));
         return l;
+    }
+
+    /** the scenery of the map editor: each entry needs both structure copies (server and client), a picture and its names */
+    @Test
+    void everySceneryBuildingIsComplete() throws IOException {
+        Path res = Path.of("src/main/resources");
+        String catalogue = read(res.resolve("data/reignofnether/scenery.json"));
+        String en = read(res.resolve("assets/reignofnether/lang/en_us.json")), vi = read(res.resolve("assets/reignofnether/lang/vi_vn.json"));
+        Matcher m = Pattern.compile("\"id\": \"(scenery_\\w+)\"").matcher(catalogue);
+        int count = 0;
+        while (m.find()) {
+            String id = m.group(1);
+            count++;
+            byte[] server = Files.readAllBytes(res.resolve("data/reignofnether/structures/" + id + ".nbt"));
+            byte[] client = Files.readAllBytes(res.resolve("assets/reignofnether/structures/" + id + ".nbt"));
+            assertArrayEquals(server, client, id + ": the client copy differs");
+            assertTrue(Files.exists(res.resolve("assets/reignofnether/textures/hud/scenery/" + id + ".png")), id + ": no icon");
+            assertTrue(en.contains("\"buildings.reignofnether." + id + "\"") && vi.contains("\"buildings.reignofnether." + id + "\""), id + ": no name");
+        }
+        assertEquals(65, count);
     }
 
     /** units left over from one GameTest batch disturb the next one (a Corpse Wagon shot at a Villager of another test): every batch must clean up */

@@ -3,6 +3,8 @@ package com.solegendary.reignofnether.sandbox;
 import com.solegendary.reignofnether.building.Building;
 import com.solegendary.reignofnether.building.BuildingClientEvents;
 import com.solegendary.reignofnether.building.BuildingUtils;
+import com.solegendary.reignofnether.building.Buildings;
+import com.solegendary.reignofnether.building.buildings.neutral.SceneryBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuilding;
 import com.solegendary.reignofnether.building.custombuilding.CustomBuildingClientEvents;
 import com.solegendary.reignofnether.faction.Faction;
@@ -28,7 +30,7 @@ import java.util.Map;
  */
 public class BuildingPickerScreen extends Screen {
     private static final String KEY = "sandbox.reignofnether.picker.";
-    private static final int WIDTH = 410, HEIGHT = 228, COLUMNS = 6, ROWS = 3, CELL_W = 66, CELL_H = 42, RECENT = 8;
+    private static final int WIDTH = 410, HEIGHT = 230, COLUMNS = 6, ROWS = 3, CELL_W = 66, CELL_H = 40, RECENT = 8;
 
     /** one thing that can be placed */
     private record Entry(Building building, com.solegendary.reignofnether.hud.buttons.Button button, String name) {}
@@ -43,7 +45,7 @@ public class BuildingPickerScreen extends Screen {
     private String search = "";
     private EditBox box;
     private final List<Button> tabButtons = new ArrayList<>();
-    private int left, top, scroll = 0;
+    private int left, top, scroll = 0, factionTabs;
 
     public BuildingPickerScreen() {
         super(Component.translatable(KEY + "title"));
@@ -70,6 +72,17 @@ public class BuildingPickerScreen extends Screen {
         own.sort(java.util.Comparator.comparing(e -> e.name));
         tabNames.add(I18n.get(KEY + "own"));
         tabs.add(own);
+        factionTabs = tabs.size();
+        for (String set : SceneryBuilding.SETS) {                       // second row of tabs
+            List<Entry> entries = new ArrayList<>();
+            for (SceneryBuilding b : Buildings.SCENERY)
+                if (b.set.equals(set)) {
+                    var button = b.getBuildButton(null);
+                    entries.add(new Entry(b, button, nameOf(button, b)));
+                }
+            tabNames.add(I18n.get(KEY + "scenery." + set) + " (" + entries.size() + ")");
+            tabs.add(entries);
+        }
         tab = Math.min(tab, tabs.size() - 1);
     }
 
@@ -112,25 +125,28 @@ public class BuildingPickerScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose()).bounds(left + WIDTH - 20, top + 4, 16, 16).build());
 
         tabButtons.clear();
-        int w = (WIDTH - 8) / tabs.size();
+
         for (int i = 0; i < tabs.size(); i++) {
             int index = i;
+            boolean scenery = i >= factionTabs;
+            int w = (WIDTH - 8) / (scenery ? tabs.size() - factionTabs : factionTabs);
+            int column = scenery ? i - factionTabs : i;
             Button b = Button.builder(Component.literal(font.plainSubstrByWidth(tabNames.get(i), w - 5)), p -> {
                 tab = index;
                 scroll = 0;
                 search = "";
                 rebuildWidgets();
-            }).bounds(left + 4 + i * w, top + 23, w - 1, 16).build();
+            }).bounds(left + 4 + column * w, top + (scenery ? 40 : 23), w - 1, 16).build();
             tabButtons.add(b);
             addRenderableWidget(b);
         }
 
-        if (tabs.get(tab).isEmpty() && tab == tabs.size() - 1)          // no own buildings yet: hand over the tool that makes them
+        if (tabs.get(tab).isEmpty() && tab == factionTabs - 1)          // no own buildings yet: hand over the tool that makes them
             addRenderableWidget(Button.builder(Component.translatable(KEY + "get_block"), p -> {
                 var list = SandboxClientEvents.getCustomBuildingButtons();
                 if (!list.isEmpty()) list.get(0).onLeftClick.run();
                 onClose();
-            }).bounds(left + WIDTH / 2 - 80, top + 96, 160, 20).build());
+            }).bounds(left + WIDTH / 2 - 80, top + 110, 160, 20).build());
         filter();
         markTab();
     }
@@ -176,7 +192,7 @@ public class BuildingPickerScreen extends Screen {
     }
 
     private Entry cellAt(double x, double y) {
-        int column = (int) Math.floor((x - left - 7) / CELL_W), row = (int) Math.floor((y - top - 43) / CELL_H);
+        int column = (int) Math.floor((x - left - 7) / CELL_W), row = (int) Math.floor((y - top - 59) / CELL_H);
         if (column < 0 || column >= COLUMNS || row < 0 || row >= ROWS) return null;
         int i = (scroll + row) * COLUMNS + column;
         return i < shown.size() ? shown.get(i) : null;
@@ -184,7 +200,7 @@ public class BuildingPickerScreen extends Screen {
 
     private Entry recentAt(double x, double y) {
         int i = (int) Math.floor((x - left - 58) / 22);
-        if (i < 0 || y < top + 172 || y >= top + 192) return null;
+        if (i < 0 || y < top + 181 || y >= top + 201) return null;
         List<Entry> list = recentEntries();
         return i < list.size() ? list.get(i) : null;
     }
@@ -213,7 +229,10 @@ public class BuildingPickerScreen extends Screen {
     }
 
     private void icon(GuiGraphics g, Entry e, int x, int y) {
-        g.blit(e.button.iconResource, x, y, 0, 0, 16, 16, 16, 16);
+        if (e.building instanceof SceneryBuilding)                      // a picture of the building: worth more room
+            g.blit(e.button.iconResource, x - 2, y - 2, 20, 20, 0, 0, 64, 64, 64, 64);
+        else
+            g.blit(e.button.iconResource, x, y, 0, 0, 16, 16, 16, 16);
     }
 
     private String size(Building b) {
@@ -237,7 +256,7 @@ public class BuildingPickerScreen extends Screen {
                 int i = (scroll + row) * COLUMNS + column;
                 if (i >= shown.size()) continue;
                 Entry e = shown.get(i);
-                int x = left + 7 + column * CELL_W, y = top + 43 + row * CELL_H;
+                int x = left + 7 + column * CELL_W, y = top + 59 + row * CELL_H;
                 g.fill(x, y, x + CELL_W - 2, y + CELL_H - 2, e == over ? 0xFF4A4A4A : 0xFF262626);
                 icon(g, e, x + CELL_W / 2 - 9, y + 3);
                 g.pose().pushPose();
@@ -249,25 +268,25 @@ public class BuildingPickerScreen extends Screen {
                 g.pose().popPose();
             }
         if (shown.isEmpty())
-            g.drawCenteredString(font, I18n.get(KEY + (search.isEmpty() ? "no_own" : "nothing")), left + WIDTH / 2, top + 76, 0xAAAAAA);
+            g.drawCenteredString(font, I18n.get(KEY + (search.isEmpty() ? "no_own" : "nothing")), left + WIDTH / 2, top + 92, 0xAAAAAA);
         int rows = (shown.size() + COLUMNS - 1) / COLUMNS;
         if (rows > ROWS) {                                                     // where in the list we are
             int track = ROWS * CELL_H - 2, bar = track * ROWS / rows;
-            int y = top + 43 + (track - bar) * scroll / (rows - ROWS);
+            int y = top + 59 + (track - bar) * scroll / (rows - ROWS);
             g.fill(left + WIDTH - 6, y, left + WIDTH - 4, y + bar, 0xFFAAAAAA);
         }
 
-        g.drawString(font, I18n.get(KEY + "recent"), left + 7, top + 178, 0xC0C0C0);
+        g.drawString(font, I18n.get(KEY + "recent"), left + 7, top + 187, 0xC0C0C0);
         List<Entry> last = recentEntries();
         for (int i = 0; i < last.size(); i++) {
-            g.fill(left + 58 + i * 22, top + 172, left + 78 + i * 22, top + 192, 0xFF262626);
-            icon(g, last.get(i), left + 60 + i * 22, top + 174);
+            g.fill(left + 58 + i * 22, top + 181, left + 78 + i * 22, top + 201, 0xFF262626);
+            icon(g, last.get(i), left + 60 + i * 22, top + 183);
         }
         Entry pointed = over != null ? over : recentAt(mouseX, mouseY);
         String about = pointed == null ? I18n.get(KEY + "how") : pointed.name + "   " + size(pointed.building);
-        g.drawString(font, font.plainSubstrByWidth(about, WIDTH - 12), left + 7, top + 199, pointed == null ? 0x909090 : 0xFFD83D);
+        g.drawString(font, font.plainSubstrByWidth(about, WIDTH - 12), left + 7, top + 206, pointed == null ? 0x909090 : 0xFFD83D);
         g.drawString(font, font.plainSubstrByWidth(I18n.get(KEY + (pointed != null && pointed.building instanceof CustomBuilding
-                ? "how_own" : "how_place")), WIDTH - 12), left + 7, top + 213, 0x909090);
+                ? "how_own" : "how_place")), WIDTH - 12), left + 7, top + 218, 0x909090);
         super.render(g, mouseX, mouseY, partial);
     }
 
