@@ -261,7 +261,7 @@ public class UnitActionItem {
                     unit.setHoldPosition(true);
                 }
                 case GARRISON -> {
-                    if (unit.canGarrison() && unit.getGarrisonGoal() != null) {
+                    if (GarrisonableBuildingAddon.fits(unit) && unit.getGarrisonGoal() != null) {
                         unit.getGarrisonGoal().setBuildingTarget(preselectedBlockPos);
                     }
                 }

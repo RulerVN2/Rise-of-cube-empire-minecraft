@@ -61,6 +61,16 @@ public interface GarrisonableBuildingAddon extends BuildingAddon {
         }
     }
 
+    /** towers take small foot units that fight at range (and the Witch): no hand to hand, siege, large or mounted units */
+    static boolean fits(Unit unit) {
+        LivingEntity entity = (LivingEntity) unit;
+        if (!unit.canGarrison() || entity.isPassenger() || entity.isVehicle() || entity.getBbWidth() >= 1f
+                || unit instanceof com.solegendary.reignofnether.unit.units.illagers.MountedCrossbowmanUnit)
+            return false;
+        return unit instanceof com.solegendary.reignofnether.unit.units.villagers.WitchUnit
+                || unit instanceof com.solegendary.reignofnether.unit.interfaces.AttackerUnit attacker && attacker.getAttackRange() >= 5;
+    }
+
     static BuildingPlacement getGarrison(Unit unit) {
         List<BuildingPlacement> buildings;
         Entity entity = (Entity) unit;
