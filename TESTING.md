@@ -5827,3 +5827,9 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - Crowd of five on one target: nothing stuck. Measured afterwards with 1, 5 and 10 attackers: shots landing together are not lost (five do five times the damage of one). Bogged, Wizard and Rocket Soldier fall short of that, likely from poison and burning not stacking and from scatter at long range (not checked).
 - Not covered: two players, looking at it in a client.
 - Check: GameTest `ramAndForkHitASailingShip`.
+
+## ron-core: garrison sweep; Rocket Soldier shoots from towers
+- A garrisoned Rocket Soldier did no damage from any tower: the rocket burst on the tower's own floor. Explosive shells now pass the shooter's tower, as arrows already did.
+- Also swept with no fault found: every building (build, train, destroy), every shipyard's four ordinary ships, the three bridges, movement and hold orders, every ability button.
+- Left as they are, for the owner to decide: large, mounted and siege units accept a garrison order but never get in; hand to hand units walk out of a Guard Tower, Fortified Outpost or Ancient Watchtower (some) after an enemy.
+- Check: GameTest `rocketSoldierShootsFromATower`.

@@ -151,8 +151,17 @@ public class RoceShell extends ThrowableItemProjectile {
             discard();
     }
 
+    /** like an arrow, a shell fired from a garrison passes the shooter's own tower instead of bursting on its floor */
+    private boolean leavingGarrison(HitResult result) {
+        if (!(result instanceof net.minecraft.world.phys.BlockHitResult block) || !(getOwner() instanceof com.solegendary.reignofnether.unit.interfaces.Unit unit))
+            return false;
+        var tower = com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.getGarrison(unit);
+        return tower != null && tower.isPosInsideBuilding(block.getBlockPos());
+    }
+
     @Override
     protected void onHit(HitResult result) {
+        if (leavingGarrison(result)) return;
         super.onHit(result);
         if (!level().isClientSide()) {
             // the hit is found before the shell makes this tick's step: go to the point where it touches the unit, or it bursts up to 1.6 blocks short of it
