@@ -5684,3 +5684,11 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 - Slam reach 2.5 to 3 blocks, so that wide enemies such as a Steam Tank are reached.
 - Unchanged: like other hand to hand units, neither can strike an enemy two blocks up a ledge.
 - Check: GameTest `meleeBlowsLandOnMovingEnemies`. Not looked at in a real client.
+
+## ron-core: sweep of all units; Airship bombs and Lava Tank on buildings
+- Every combat unit (103, with both stances of the Nether Golem and the Immortal) was put through: attack order, own notice, walking target, close target, wide target, after a move, flying target, after save and reload, building.
+- Airship: bombs were thrown straight at the target and fell short of anything not right below. The aim now allows for the fall. A direct bomb would then do 23, so the blast is scaled to keep the listed 13.
+- Lava Tank (and any short-ranged unit that shells buildings): standing against a building whose middle was out of reach, it never fired. It now fires at the wall in front of it.
+- Left as they are (by design): minimum range of the siege units, workers not attacking on their own, hand to hand units against flyers, War Wagon unarmed.
+- Not covered by the sweep: ships, targets on ledges, crowds, two players, looking at it in a client.
+- Check: GameTest `airshipAndLavaTankReachTheirTargets`.
