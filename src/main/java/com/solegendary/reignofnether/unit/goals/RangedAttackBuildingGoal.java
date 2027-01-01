@@ -158,6 +158,15 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
 
             double distToTarget = Math.sqrt(this.mob.distanceToSqr(tx, ty, tz));
 
+            // ROCE: a short range (Lava Tank) can stop at the wall with the middle of the building still out of reach: shoot the wall
+            if (distToTarget > attackRange && !mob.isPassenger()) {
+                BlockPos wall = blockAtHand();
+                if (wall != null) {
+                    this.blockTarget = wall;
+                    return;
+                }
+            }
+
             if ((distToTarget > attackRange - 1) &&
                 !((Unit) this.mob).getHoldPosition()) {
                 if (!mob.isPassenger())
@@ -182,6 +191,23 @@ public class RangedAttackBuildingGoal<T extends Mob> extends Goal {
             // handle crossbow attacks (ie. pillagers attacking buildings) in UnitCrossbowAttackGoal
             // because we can't directly use mob.performUnitRangedAttack()
         }
+    }
+
+    private static final double AT_HAND = 2.5;
+
+    /** the nearest standing block of the building, if the mob is right against it */
+    private BlockPos blockAtHand() {
+        BlockPos nearest = null;
+        double best = AT_HAND * AT_HAND;
+        for (BuildingBlock b : buildingTarget.getBlocks()) {
+            BlockPos bp = b.getBlockPos();
+            double d = this.mob.distanceToSqr(bp.getX() + 0.5, bp.getY() + 1.0, bp.getZ() + 0.5);
+            if (d <= best && b.isPlaced(this.mob.level())) {
+                best = d;
+                nearest = bp;
+            }
+        }
+        return nearest;
     }
 
     // moveGoal controllers

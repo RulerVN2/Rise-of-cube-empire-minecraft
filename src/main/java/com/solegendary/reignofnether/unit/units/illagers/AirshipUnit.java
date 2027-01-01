@@ -393,6 +393,9 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
         com.solegendary.reignofnether.entities.RoceShell bomb = new com.solegendary.reignofnether.entities.RoceShell(this.level(), this, new ItemStack(Items.TNT), 2.2F);
         bomb.setPos(this.getX(), this.getY() - 0.2, this.getZ());
         double dx = x - bomb.getX(), dy = y - bomb.getY(), dz = z - bomb.getZ();
+        // lift the aim by what the bomb falls on the way, or it drops short of anything not right below
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (flat > 1) dy = flat * com.solegendary.reignofnether.entities.RoceShell.launchSlope(flat, dy, 0.6, 0.04);
         bomb.shoot(dx, dy, dz, 0.6F, 0.5F);
         this.playSound(SoundEvents.TNT_PRIMED, 1.0F, 1.2F);
         this.level().addFreshEntity(bomb);
@@ -436,4 +439,5 @@ public class AirshipUnit extends Ghast implements Unit, AttackerUnit, RangedAtta
 
     /** HUD: what a direct hit of the shell really does to an unarmoured unit */
     @Override public double getShownDamage() { return 13; }
+    @Override public float getBlastUnitMult() { return 13 / 23f; }   // a bomb on the mark would do 23
 }

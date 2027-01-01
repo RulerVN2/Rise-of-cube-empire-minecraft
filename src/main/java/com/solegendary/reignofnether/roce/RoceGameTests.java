@@ -6732,4 +6732,30 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_clip_melee") public static void clearAfterClipMelee(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** The Airship's bombs reach an enemy that is not right below it, and a Lava Tank, whose range is short, fires at the wall it stands against. */
+    @GameTest(template = "empty", batch = "roce_sweep_fixes", timeoutTicks = 700)
+    public static void airshipAndLavaTankReachTheirTargets(GameTestHelper h) {
+        flatArea(h, 60, 60);
+        var lv = h.getLevel();
+        var airship = anc(h, EntityRegistrar.AIRSHIP_UNIT.get(), 8, 40, "sf_a");
+        var foe = dummy(h, 15, 40, "sf_b");
+        var tank = anc(h, EntityRegistrar.LAVA_TANK_UNIT.get(), 8, 12, "sf_a");
+        var house = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.VILLAGER_HOUSE, h.absolutePos(new BlockPos(17, 1, 9)), "sf_b");
+        standing(lv, house);
+        h.runAfterDelay(8, () -> {
+            new UnitActionItem("sf_a", com.solegendary.reignofnether.unit.UnitAction.ATTACK, foe.getId(), new int[]{airship.getId()}, BlockPos.ZERO, BlockPos.ZERO).action(lv);
+            new UnitActionItem("sf_a", com.solegendary.reignofnether.unit.UnitAction.ATTACK_BUILDING, -1, new int[]{tank.getId()}, house.originPos, BlockPos.ZERO).action(lv);
+        });
+        h.runAfterDelay(600, () -> {
+            float lost = foe.getMaxHealth() - foe.getHealth();
+            int broken = house.getBlocks().size() - house.getBlocksPlaced();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[sweep-fixes] airship took {}, lava tank broke {} blocks", lost, broken);
+            forget(house);
+            h.assertTrue(lost >= 20, "the airship only took " + lost + " off an enemy 7 blocks away");
+            h.assertTrue(broken >= 10, "the lava tank only broke " + broken + " blocks");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_sweep_fixes") public static void clearAfterSweepFixes(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 }
