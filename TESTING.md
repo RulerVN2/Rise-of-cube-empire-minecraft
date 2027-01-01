@@ -5845,3 +5845,8 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 
 ## ron-core: campaign design notes
 - Added `docs/CAMPAIGN_DESIGN.md`: campaign mission design rules with sources, and how our triggers could build common mission kinds. No code change.
+
+## ron-core: campaign map "The Burning Fields" (experimental)
+- A first Villager campaign mission, built by `tools/campaign/MapBuild.java`: free Oakfield, save Riverside and free an Iron Golem (both optional), destroy the Great Tent of the Illager war camp.
+- Played through on a server with scripted orders: the objectives, the raid, the captain and the victory fired. Not tried: a person building and fighting, the two defeat endings, single player.
+- Seen on the way: a long attack-move order does not find the bridges and the units stop at the river bank.
