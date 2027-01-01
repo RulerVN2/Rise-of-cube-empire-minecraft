@@ -5641,4 +5641,41 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_storm_roc") public static void clearAfterStormRoc(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Hand to hand blows land on an enemy that keeps moving (Nether Golem in Slam stance, Immortal with the spear),
+     *  and the Golem reaches a wide one such as a Steam Tank. */
+    @GameTest(template = "empty", batch = "roce_clip_melee", timeoutTicks = 500)
+    public static void meleeBlowsLandOnMovingEnemies(GameTestHelper h) {
+        flatArea(h, 70, 50);
+        var lv = h.getLevel();
+        var golem = (com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) anc(h, EntityRegistrar.NETHER_GOLEM_UNIT.get(), 8, 8, "cm_a0");
+        golem.setSlamStance(true);
+        var immortal = anc(h, EntityRegistrar.IMMORTAL_UNIT.get(), 8, 24, "cm_a1");
+        var breaker = (com.solegendary.reignofnether.unit.units.piglins.NetherGolemUnit) anc(h, EntityRegistrar.NETHER_GOLEM_UNIT.get(), 8, 40, "cm_a2");
+        breaker.setSlamStance(true);
+        var units = new net.minecraft.world.entity.Mob[]{golem, immortal, breaker};
+        var foes = new net.minecraft.world.entity.LivingEntity[3];
+        foes[0] = dummy(h, 14, 8, "cm_b0");
+        foes[1] = dummy(h, 14, 24, "cm_b1");
+        foes[2] = tough(UnitServerEvents.spawnMob(EntityRegistrar.STEAM_TANK_UNIT.get(), lv, h.absolutePos(new BlockPos(16, 1, 40)), "cm_b2"));
+        ((net.minecraft.world.entity.Mob) foes[2]).setNoAi(true);
+        for (var f : foes) f.setPos(f.getX(), h.absolutePos(new BlockPos(0, 1, 0)).getY(), f.getZ());
+        h.runAfterDelay(5, () -> {
+            for (int i = 0; i < 3; i++) new UnitActionItem("cm_a" + i, com.solegendary.reignofnether.unit.UnitAction.ATTACK, foes[i].getId(), new int[]{units[i].getId()}, BlockPos.ZERO, BlockPos.ZERO).action(lv);
+        });
+        int[] t = {0};
+        h.onEachTick(() -> {
+            if (++t[0] > 20) for (int i = 0; i < 2; i++) if (t[0] < 420) foes[i].setPos(foes[i].getX() + 0.07, foes[i].getY(), foes[i].getZ());
+        });
+        h.runAfterDelay(450, () -> {
+            float[] lost = new float[3];
+            for (int i = 0; i < 3; i++) lost[i] = foes[i].getMaxHealth() - foes[i].getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[clip-melee] golem {}, immortal {}, golem on tank {}", lost[0], lost[1], lost[2]);
+            h.assertTrue(lost[0] > 60, "the golem only took " + lost[0] + " off a walking enemy");
+            h.assertTrue(lost[1] > 40, "the immortal only took " + lost[1] + " off a walking enemy");
+            h.assertTrue(lost[2] > 30, "the golem only took " + lost[2] + " off the tank");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch = "roce_clip_melee") public static void clearAfterClipMelee(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 }
