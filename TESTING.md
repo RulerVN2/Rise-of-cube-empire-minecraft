@@ -5839,3 +5839,6 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - Fits: Ashigaru, Blaze, Bogged, Evoker, Flamethrower, Headhunter, Necromancer, Pillager, Plague Doctor, Priest, Rocket Soldier, Shield Archer, Skeleton, Stray, Wildfire, Windcaller, Witch, Wizard. Militia and Immortal only with their bows out.
 - The garrison button and the right click on a tower follow the same rule.
 - Check: GameTest `onlySmallRangedUnitsFitTowers`.
+
+## ron-core: map design notes
+- Added `docs/MAP_DESIGN.md`: rules for good looking Minecraft terrain and for classic strategy game maps, with sources. No code change; nothing to test in game.
