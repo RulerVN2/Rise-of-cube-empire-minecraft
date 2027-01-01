@@ -38,6 +38,15 @@ Before anything is pushed to `main`, run all four once and say what was not chec
 3. **Models:** `python3 tools/separate_coplanar.py --check`, and every unit and ship looked at in the game.
 4. **Portraits:** every unit and ship drawn with the game's own portrait renderer; nothing may reach past the top or the sides of its frame.
 
+### Testing a unit (owner, 2027-01-01)
+A new or changed unit is not done after one hit on one still target. The Storm Roc and the Nether Golem both passed such a test and were broken in play. Try every case that applies, in every stance or weapon the unit has, and say which were not tried.
+- **Orders:** an enemy it notices by itself, an attack order from far and from close, attack-move, a new order in the middle of a swing or shot, a change of stance while chasing.
+- **Targets:** standing; walking away, fast and slow; circling; fighting back; very small; very wide; flying; almost underneath (for fliers); on a ledge or wall; a building.
+- **Crowd:** friends in the way, several of the same unit on one target.
+- **State:** just trained and never moved; after a save and reload.
+- Targets in a test stand on the ground: a floating dummy gives false results.
+- Count swings or shots against hits, not only whether some damage was done.
+
 ## 1. Who is responsible for what
 - **Project owner (RulerVN2):** direction, design, balance, what goes into a release, answering bug reports.
 - **Nova Studio:** buildings, unit and weapon models, icons (see `CREDITS.md`). According to the artists, their models were refined with AI tools (2026-12-28).
