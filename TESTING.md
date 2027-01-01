@@ -5705,3 +5705,9 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 - Also swept with no fault found: every building (build, train, destroy), every shipyard's four ordinary ships, the three bridges, movement and hold orders, every ability button.
 - Left as they are, for the owner to decide: large, mounted and siege units accept a garrison order but never get in; hand to hand units walk out of a Guard Tower, Fortified Outpost or Ancient Watchtower (some) after an enemy.
 - Check: GameTest `rocketSoldierShootsFromATower`.
+
+## ron-core: towers take small ranged units only
+- Owner's rule: no hand to hand, siege, large or mounted units in towers. A unit fits if it is under one block wide, not riding or ridden, not the Mounted Crossbowman, and attacks from 5 blocks or more; the Witch too.
+- Fits: Ashigaru, Blaze, Bogged, Evoker, Flamethrower, Headhunter, Necromancer, Pillager, Plague Doctor, Priest, Rocket Soldier, Shield Archer, Skeleton, Stray, Wildfire, Windcaller, Witch, Wizard. Militia and Immortal only with their bows out.
+- The garrison button and the right click on a tower follow the same rule.
+- Check: GameTest `onlySmallRangedUnitsFitTowers`.

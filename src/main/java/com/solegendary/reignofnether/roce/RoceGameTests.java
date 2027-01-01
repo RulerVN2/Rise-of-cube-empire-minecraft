@@ -5776,4 +5776,23 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_garrison_shell") public static void clearAfterGarrisonShell(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    /** Towers take small foot units that fight at range, and the Witch (owner: no hand to hand, siege, large or mounted units). */
+    @GameTest(template = "empty", batch = "roce_garrison_who", timeoutTicks = 100)
+    public static void onlySmallRangedUnitsFitTowers(GameTestHelper h) {
+        flat(h);
+        var fit = new java.util.TreeSet<String>();
+        for (var id : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKeys()) {
+            if (!id.getNamespace().equals("reignofnether") || !id.getPath().endsWith("_unit")) continue;
+            if (net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(id).create(h.getLevel()) instanceof com.solegendary.reignofnether.unit.interfaces.Unit u
+                    && com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.fits(u))
+                fit.add(id.getPath().replace("_unit", ""));
+        }
+        var expected = new java.util.TreeSet<>(java.util.List.of("ashigaru", "blaze", "bogged", "evoker", "flamethrower", "headhunter", "necromancer", "pillager",
+                "plague_doctor", "priest", "rocket_soldier", "shield_archer", "skeleton", "stray", "wildfire", "windcaller", "witch", "wizard"));
+        com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[garrison-who] {}", fit);
+        h.assertTrue(fit.equals(expected), "towers take " + fit);
+        h.succeed();
+    }
+    @AfterBatch(batch = "roce_garrison_who") public static void clearAfterGarrisonWho(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
 }

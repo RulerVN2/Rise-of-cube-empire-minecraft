@@ -896,8 +896,8 @@ public class UnitClientEvents {
                 }
                 // right click -> garrison friendly building
                 else if (preSelBuilding != null && preSelBuilding.getBuilding().hasActiveAddon(GarrisonableBuildingAddon.class) &&
-                        hudSelectedEntity instanceof RangedAttackerUnit &&
-                        hudSelectedEntity instanceof Unit unit && unit.canGarrison() &&
+                        hudSelectedEntity instanceof Unit unit &&
+                        com.solegendary.reignofnether.building.addon.GarrisonableBuildingAddon.fits(unit) &&
                         preSelBuilding.ownerName.equals(unit.getOwnerName())) {
                     sendUnitCommand(UnitAction.GARRISON);
                     rightClickActionTaken = true;

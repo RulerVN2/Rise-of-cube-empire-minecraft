@@ -984,7 +984,7 @@ public class HudClientEvents {
                 actionButtons.add(ActionButtons.buildRepair);
                 actionButtons.add(ActionButtons.gather);
             }
-            if (unit.canGarrison() && GarrisonableBuildingAddon.getGarrison(unit) == null) {
+            if (GarrisonableBuildingAddon.fits(unit) && GarrisonableBuildingAddon.getGarrison(unit) == null) {
                 actionButtons.add(ActionButtons.garrison);
             } else if (GarrisonableBuildingAddon.getGarrison(unit) != null) {
                 actionButtons.add(ActionButtons.ungarrison);

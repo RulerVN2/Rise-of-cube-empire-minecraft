@@ -767,7 +767,7 @@ public interface Unit {
             unit.getReturnResourcesGoal().stopReturning();
         unit.setFollowTarget(null);
         unit.setHoldPosition(false);
-        if (unit.canGarrison())
+        if (unit.getGarrisonGoal() != null)
             unit.getGarrisonGoal().stopGarrisoning();
         if (unit.canUsePortal()) {
             if (unit.getUsePortalGoal() instanceof FlyingUsePortalGoal flyingUsePortalGoal)
