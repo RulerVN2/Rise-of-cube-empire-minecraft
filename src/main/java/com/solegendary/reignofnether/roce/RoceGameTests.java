@@ -5704,4 +5704,46 @@ public class RoceGameTests {
         });
     }
     @AfterBatch(batch = "roce_sweep_fixes") public static void clearAfterSweepFixes(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+
+    @AfterBatch(batch = "roce_ship_swing") public static void clearAfterShipSwing(net.minecraft.server.level.ServerLevel level) { clearLeftovers(level); }
+    /** The Bone Ram and the Bastion Fork strike an enemy ship that is sailing away: the blow used to be dropped when the
+     *  target drifted out of reach during the swing. */
+    @GameTest(template = "empty", batch = "roce_ship_swing", timeoutTicks = 600)
+    public static void ramAndForkHitASailingShip(GameTestHelper h) {
+        flatArea(h, 70, 90);
+        fill(h, 1, 68, -5, -5, 1, 88, Blocks.STONE);
+        fill(h, 2, 67, -4, 0, 2, 87, Blocks.WATER);
+        var lv = h.getLevel();
+        var types = java.util.List.of(EntityRegistrar.SHIP_BONE_RAM.get(), EntityRegistrar.SHIP_BASTION_FORK.get());
+        var ships = new ShipPrototype[2];
+        var prey = new ShipPrototype[2];
+        float[] dmg = new float[2];
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            for (int i = 0; i < 2; i++) {
+                int z = 20 + i * 40;
+                if (t[0] == 4) {
+                    ships[i] = eliteShip(h, types.get(i), 14, z, "sw_a");
+                    ships[i].setYRot(-90);
+                    prey[i] = eliteShip(h, EntityRegistrar.SHIP_PIRATE_TRANSPORT.get(), 32, z, "sw_b");
+                    prey[i].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    prey[i].setHealth(prey[i].getMaxHealth());
+                    prey[i].setNoAi(true);
+                }
+                if (ships[i] == null) continue;
+                if (t[0] == 45) new UnitActionItem("sw_a", com.solegendary.reignofnether.unit.UnitAction.ATTACK, prey[i].getId(), new int[]{ships[i].getId()}, BlockPos.ZERO, BlockPos.ZERO).action(lv);
+                if (t[0] > 60 && t[0] < 300) prey[i].setPos(prey[i].getX() + 0.06, prey[i].getY(), prey[i].getZ());
+                if (t[0] == 300) dmg[i] = prey[i].getMaxHealth() - prey[i].getHealth();
+            }
+            if (t[0] == 300) {
+                com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[ship-swing] ram took {}, fork took {}", dmg[0], dmg[1]);
+                clearLeftovers(lv);
+                fill(h, 1, 68, -5, -1, 1, 88, Blocks.DIRT);
+                fill(h, 1, 68, 0, 0, 1, 88, Blocks.GRASS_BLOCK);
+                h.assertTrue(dmg[0] > 0 && dmg[1] > 0, "on a sailing ship: ram " + dmg[0] + ", fork " + dmg[1]);
+                h.succeed();
+            }
+        });
+    }
 }
