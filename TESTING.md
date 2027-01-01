@@ -5674,3 +5674,7 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 ## ron-core: Storm Roc attacks buildings
 - The Storm Roc now throws its mace at buildings (right click on one). Each mace takes about 12 building health, about 4 a second: as a Rocket Soldier or a Gyrodyne, half a Demolisher. A first figure, not balanced in play.
 - Check: `stormRocHitsBelowAndChasesFliers` also has a Storm Roc wear down an Outpost (132 of 240 in 30 s). Not looked at in a real client.
+
+## ron-core: Storm Roc attacks buildings
+- The Storm Roc now throws its mace at buildings (right click on one). Each mace takes about 12 building health, about 4 a second: as a Rocket Soldier or a Gyrodyne, half a Demolisher. A first figure, not balanced in play.
+- Check: `stormRocHitsBelowAndChasesFliers` also has a Storm Roc wear down an Outpost (132 of 240 in 30 s). Not looked at in a real client.

@@ -60,7 +60,8 @@ public class StormRocUnit extends GyrodyneUnit implements AncientAnimated, com.s
 
     @Override public ResourceCost getCost() { return ResourceCosts.STORM_ROC; }
     @Override protected boolean disarmsNearGround() { return false; }
-    @Override protected boolean attacksBuildings() { return false; }
+    // doubled in onExplosion: 12 a mace, about 4 a second, as a Rocket Soldier; half a Demolisher
+    @Override public float getBuildingDamage() { return 6f; }
     @Override protected SoundEvent getHurtSound(DamageSource src) { return SoundEvents.PHANTOM_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.PHANTOM_DEATH; }
 
