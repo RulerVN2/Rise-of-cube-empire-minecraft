@@ -6458,6 +6458,9 @@ public class RoceGameTests {
         com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false,
                 java.util.List.of(when(com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER, Z, 20, 1, 0, "")),
                 java.util.List.of(then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.VICTORY, Z, Z, 8, 1, 0, 0, "", ""))));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false,
+                java.util.List.of(when(com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER, Z, 0, 1, 0, "")),
+                java.util.List.of(then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.LOCK_TRAIN, Z, Z, 8, 1, 0, 0, "all", ""))));
         level.getGameRules().getRule(com.solegendary.reignofnether.registrars.GameRuleRegistrar.SCENARIO_MODE).set(true, level.getServer());
         var mine = com.solegendary.reignofnether.player.RTSPlayer.getNewScenarioPlayer("match_a", com.solegendary.reignofnether.faction.Factions.VILLAGERS, 77001, 0);
         var theirs = com.solegendary.reignofnether.player.RTSPlayer.getNewScenarioPlayer(enemy, com.solegendary.reignofnether.faction.Factions.ILLAGERS, -1, 1);
@@ -6488,6 +6491,8 @@ public class RoceGameTests {
                 com.solegendary.reignofnether.sandbox.TriggerServerEvents.resume(level);
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.inMatch(), "not resumed");
                 h.assertTrue(did(0) && !did(1), "progress was lost");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("match_a",
+                        com.solegendary.reignofnether.building.production.ProductionItems.VILLAGER), "the lock did not survive closing the world");
                 h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.brought().isEmpty(), "the wave came again");
             }
             if (t[0] > 80 && t[0] < 400 && sent.stream().anyMatch(id -> level.getEntity(id) != null && far(level.getEntity(id), east) < 5)) patrolled[0] = true;
@@ -6510,6 +6515,66 @@ public class RoceGameTests {
         synchronized (com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers) {
             com.solegendary.reignofnether.player.PlayerServerEvents.rtsPlayers.removeIf(p -> p.name.equals("match_a") || p.id == -1);
         }
+        clearLeftovers(level);
+    }
+
+    /** a scenario takes a unit and a technology away and gives them back; the other players keep theirs */
+    @GameTest(template = "empty", batch = "roce_locks", timeoutTicks = 600)
+    public static void campaignTriggersLockAndUnlockProduction(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        var Z = BlockPos.ZERO;
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        var villager = com.solegendary.reignofnether.building.production.ProductionItems.VILLAGER;
+        var town = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.TOWN_CENTRE,
+                        c.offset(-10, 1, -10), net.minecraft.world.level.block.Rotation.NONE, "locks_a", new int[0], false, false, true, true);
+        var smithy = (com.solegendary.reignofnether.building.buildings.placements.ProductionPlacement)
+                com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.BLACKSMITH,
+                        c.offset(4, 1, 4), net.minecraft.world.level.block.Rotation.NONE, "locks_a", new int[0], false, false, true, true);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.add(
+                new com.solegendary.reignofnether.resources.Resources("locks_a", 100000, 100000, 100000));
+        var tech = ((com.solegendary.reignofnether.building.production.ProductionBuilding) smithy.getBuilding()).productions.get().stream()
+                .filter(i -> !com.solegendary.reignofnether.sandbox.ProductionLocks.isUnit(i) && i.canProduce(smithy)).findFirst().orElseThrow();
+        String techId = com.solegendary.reignofnether.sandbox.ProductionLocks.id(tech);
+        var lock = com.solegendary.reignofnether.sandbox.TriggerEffect.Type.LOCK_TRAIN;
+        var timer = com.solegendary.reignofnether.sandbox.TriggerCondition.Type.TIMER;
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false, java.util.List.of(when(timer, Z, 0, 1, 0, "")), java.util.List.of(
+                then(lock, Z, Z, 8, 1, 0, 0, "all", ""),
+                then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.LOCK_TECH, Z, Z, 8, 1, 0, 0, techId, ""))));
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.add(level, trig(false, java.util.List.of(when(timer, Z, 5, 1, 0, "")), java.util.List.of(
+                then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.UNLOCK_TRAIN, Z, Z, 8, 1, 0, 0,
+                        com.solegendary.reignofnether.sandbox.ProductionLocks.id(villager), ""),
+                then(com.solegendary.reignofnether.sandbox.TriggerEffect.Type.UNLOCK_TECH, Z, Z, 8, 1, 0, 0, "all", ""))));
+        int[] t = {0};
+        h.onEachTick(() -> {
+            t[0]++;
+            if (t[0] == 5) com.solegendary.reignofnether.sandbox.TriggerServerEvents.start(level, "locks_a");
+            if (t[0] == 50) {
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_a", villager), "not locked");
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_b", villager), "another player lost it too");
+                h.assertFalse(town.startProductionItem(villager), "a locked unit was queued");
+                h.assertFalse(smithy.startProductionItem(tech), "a locked technology was queued");
+                h.assertTrue(town.productionQueue.isEmpty() && smithy.productionQueue.isEmpty(), "something is in a queue");
+            }
+            if (t[0] == 160) {
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_a", villager), "not given back");
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_a", tech), "technology not given back");
+                h.assertTrue(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_a",
+                        com.solegendary.reignofnether.building.production.ProductionItems.VINDICATOR), "\"all units\" did not stay for the others");
+                h.assertTrue(smithy.startProductionItem(tech), "the technology is still refused");
+                com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+                h.assertFalse(com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked("locks_a",
+                        com.solegendary.reignofnether.building.production.ProductionItems.VINDICATOR), "a lock outlived the test");
+                h.succeed();
+            }
+        });
+    }
+    @AfterBatch(batch = "roce_locks") public static void clearAfterLocks(net.minecraft.server.level.ServerLevel level) {
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.stop();
+        com.solegendary.reignofnether.sandbox.TriggerServerEvents.clear(level);
+        com.solegendary.reignofnether.resources.ResourcesServerEvents.resourcesList.removeIf(r -> r.ownerName.equals("locks_a"));
         clearLeftovers(level);
     }
 

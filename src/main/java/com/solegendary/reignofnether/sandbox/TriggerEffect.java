@@ -28,7 +28,12 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
 
     public enum Type {
         MESSAGE, SPAWN, TRAIN, ORDER, GIVE, DAMAGE, HEAL, REMOVE, TELEPORT, RESOURCES, ALLIANCE, CAMERA, SOUND,
-        COUNTDOWN, ENABLE, DISABLE, VICTORY, DEFEAT;
+        COUNTDOWN, ENABLE, DISABLE, VICTORY, DEFEAT, LOCK_TRAIN, UNLOCK_TRAIN, LOCK_TECH, UNLOCK_TECH;
+
+        /** takes a player's unit or technology away, or gives it back */
+        public boolean onProduction() { return this == LOCK_TRAIN || this == UNLOCK_TRAIN || this == LOCK_TECH || this == UNLOCK_TECH; }
+        public boolean locks() { return this == LOCK_TRAIN || this == LOCK_TECH; }
+        public boolean aboutUnits() { return this == LOCK_TRAIN || this == UNLOCK_TRAIN; }
 
         /** acts on a player's things inside a circle */
         public boolean onArea() { return this == ORDER || this == GIVE || this == DAMAGE || this == HEAL || this == REMOVE || this == TELEPORT; }
@@ -79,7 +84,7 @@ public record TriggerEffect(Type type, BlockPos pos, BlockPos to, int radius, in
         return type.needsPos() && pos.equals(BlockPos.ZERO) || type.needsTo() && to.equals(BlockPos.ZERO)
                 || to.equals(BlockPos.ZERO) && (type == Type.ORDER && (mode.equals("move") || mode.equals("attack"))
                         || orders() && (mode.equals("patrol") || mode.equals("target")) || type == Type.TRAIN && mode.equals("guard"))
-                || type == Type.TRAIN && detail.isEmpty()
+                || (type == Type.TRAIN || type.onProduction()) && detail.isEmpty()
                 || type.aboutTrigger() && amount < 0;
     }
 

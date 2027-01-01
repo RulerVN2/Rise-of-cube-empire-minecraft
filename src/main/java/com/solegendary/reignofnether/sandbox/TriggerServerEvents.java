@@ -109,6 +109,8 @@ public class TriggerServerEvents {
     private static final String[] names = new String[PlayerSlots.COUNT];    // roles do not change during a test
     private static final List<String> accounts = new ArrayList<>();         // resource records made for the test
 
+    private static final Set<String> locked = new HashSet<>();             // "slot id" of what may not be produced
+
     private record Alliance(String first, String second, boolean were) {}
 
     private static TriggerEffect.Type lastEnd = null;        // how the last test ended
@@ -282,6 +284,9 @@ public class TriggerServerEvents {
         CompoundTag kept = new CompoundTag();
         seen.forEach(k -> kept.putBoolean(k, true));
         tag.put("seen", kept);
+        CompoundTag off = new CompoundTag();
+        locked.forEach(k -> off.putBoolean(k, true));
+        tag.put("locked", off);
         tag.putInt("countdownEnd", countdownEnd);
         tag.putString("countdownLabel", countdownLabel);
         tag.putBoolean("finished", finished);
@@ -323,6 +328,7 @@ public class TriggerServerEvents {
         for (String key : tag.getCompound("switched").getAllKeys())
             switched.put(Integer.parseInt(key), tag.getCompound("switched").getBoolean(key));
         seen.addAll(tag.getCompound("seen").getAllKeys());
+        locked.addAll(tag.getCompound("locked").getAllKeys());
         countdownEnd = tag.getInt("countdownEnd");
         countdownLabel = tag.getString("countdownLabel");
         finished = tag.getBoolean("finished");
@@ -370,6 +376,7 @@ public class TriggerServerEvents {
         armed.clear();
         switched.clear();
         seen.clear();
+        locked.clear();
         alliances.clear();
         accounts.clear();
         countdownEnd = 0;
@@ -677,6 +684,16 @@ public class TriggerServerEvents {
                 }
                 if (other.goal().shown()) sendHud();
             }
+            case LOCK_TRAIN, UNLOCK_TRAIN, LOCK_TECH, UNLOCK_TECH -> {
+                lines(e, first);
+                var items = e.detail().equals(ProductionLocks.ALL)
+                        ? ProductionLocks.catalogue(e.type().aboutUnits()).keySet() : Set.of(e.detail());
+                for (String id : items) {
+                    if (e.type().locks()) locked.add(e.player() + " " + id);
+                    else locked.remove(e.player() + " " + id);
+                }
+                sendHud();
+            }
             case VICTORY, DEFEAT -> {
                 boolean won = e.type() == TriggerEffect.Type.VICTORY;
                 Component line = e.text().isEmpty() ? Component.translatable(KEY + (won ? "say.victory" : "say.defeat")) : Component.literal(e.text());
@@ -851,9 +868,33 @@ public class TriggerServerEvents {
 
     // ---- client copy and commands ----
 
+    /** may the scenario's running triggers keep this player from producing this? Scripted training is not asked. */
+    public static boolean isLocked(String owner, ProductionItem item) {
+        if (side == null || locked.isEmpty()) return false;
+        String id = ProductionLocks.id(item);
+        for (int slot = 0; slot < PlayerSlots.COUNT; slot++)
+            if (locked.contains(slot + " " + id) && owns(slot, owner)) return true;
+        return false;
+    }
+
+    private static List<String> lockedFor(String owner) {
+        List<String> out = new ArrayList<>();
+        if (side == null) return out;
+        for (String key : locked) {
+            int space = key.indexOf(' ');
+            if (owns(Integer.parseInt(key.substring(0, space)), owner)) out.add(key.substring(space + 1));
+        }
+        return out;
+    }
+
     private static void sendHud() {
-        PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(),
-                new TriggerHudPacket(objectives(), countdownEnd > 0 ? countdownSeconds() : 0, countdownLabel));
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        List<TriggerHudPacket.Objective> shown = objectives();
+        int seconds = countdownEnd > 0 ? countdownSeconds() : 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+            PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),
+                    new TriggerHudPacket(shown, seconds, countdownLabel, lockedFor(player.getGameProfile().getName())));
     }
 
     public static void sync(ServerPlayer player) {

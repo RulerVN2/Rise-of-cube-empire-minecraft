@@ -293,7 +293,10 @@ public class ProductionPlacement extends BuildingPlacement {
                     case ALLOW -> true;
                 };
 
-                if (!prodItem.canProduce(this)) {
+                if (com.solegendary.reignofnether.sandbox.TriggerServerEvents.isLocked(ownerName, prodItem)) {   // ROCE: the scenario
+                    HudClientboundPacket.showTempMessageI18n(ownerName, "hud.reignofnether.scenario_locked");
+                }
+                else if (!prodItem.canProduce(this)) {
                     String errorMsg = prodItem.getProduceErrorMsg(this);
                     if (errorMsg != null) {
                         HudClientboundPacket.showTempMessageI18n(ownerName, errorMsg);

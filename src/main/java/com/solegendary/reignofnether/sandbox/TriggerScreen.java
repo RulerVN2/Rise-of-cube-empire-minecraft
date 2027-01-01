@@ -302,7 +302,7 @@ public class TriggerScreen extends Screen {
         });
         row += ROW;
 
-        if (type == TriggerEffect.Type.SPAWN || type == TriggerEffect.Type.TRAIN || type.onArea()
+        if (type == TriggerEffect.Type.SPAWN || type == TriggerEffect.Type.TRAIN || type.onArea() || type.onProduction()
                 || type == TriggerEffect.Type.RESOURCES || type == TriggerEffect.Type.ALLIANCE)
             row = player(row, e.player(), "who", 0, p -> put.accept(
                     type == TriggerEffect.Type.TRAIN ? e.withPlayer(p).withDetail("") : e.withPlayer(p)));
@@ -323,6 +323,13 @@ public class TriggerScreen extends Screen {
                 row = label(row, "unit");
                 row = number(row, "amount_of", COUNTS, e.amount(), String.valueOf(e.amount()), v -> put.accept(e.withAmount(v)));
                 row = task(row, e, i, put);
+            }
+            case LOCK_TRAIN, UNLOCK_TRAIN, LOCK_TECH, UNLOCK_TECH -> {
+                boolean units = type.aboutUnits();
+                String shown = e.detail().isEmpty() ? "§c" + I18n.get(KEY + "choose")
+                        : lockable(units).stream().filter(o -> o[0].equals(e.detail())).map(o -> o[1]).findFirst().orElse(e.detail());
+                open(row, shown, units ? "unit" : "tech", () -> lockable(units), d -> put.accept(e.withDetail(d)));
+                row = label(row, units ? "unit" : "tech");
             }
             case ORDER -> row = word(row, "order", ORDERS, e.mode(), "order.", v -> put.accept(e.withMode(v)));
             case GIVE -> row = player(row, e.other(), "to_player", -1, p -> put.accept(e.withOther(p)));
@@ -497,6 +504,41 @@ public class TriggerScreen extends Screen {
     /** every upgrade the buildings on the map offer: registry id and the name shown */
     private static List<String[]> research() {
         return items(null, false);
+    }
+
+    /** everything of a kind that can be taken from a player, whether or not its building stands yet */
+    private static List<String[]> lockable(boolean units) {
+        List<String[]> out = new ArrayList<>();
+        var items = ProductionLocks.catalogue(units);
+        Map<String, Integer> named = new java.util.HashMap<>();
+        items.forEach((id, item) -> named.merge(productionName(id, item), 1, Integer::sum));
+        items.forEach((id, item) -> {
+            String name = productionName(id, item);
+            out.add(new String[] { id, named.get(name) > 1 ? name + " (" + factionOf(item) + ")" : name });
+        });
+        out.sort(Comparator.comparing(o -> o[1]));
+        out.add(0, new String[] { ProductionLocks.ALL, I18n.get(KEY + (units ? "all_units" : "all_tech")) });
+        return out;
+    }
+
+    /** two factions may call a thing the same: the faction of the first building that offers it tells them apart */
+    private static String factionOf(ProductionItem item) {
+        for (var building : ReignOfNetherRegistries.BUILDING)
+            if (building instanceof ProductionBuilding kind && kind.productions.get().contains(item))
+                return I18n.get("sandbox.reignofnether.picker.faction."          // Ancient buildings carry no faction of their own
+                        + (com.solegendary.reignofnether.building.Buildings.ancientFaction().contains(building) ? "ancient" : building.getFaction().key.getPath()));
+        return "";
+    }
+
+    private static String productionName(String id, ProductionItem item) {
+        try {
+            var button = item.getStartButton(null, null);
+            String said = button == null ? "" : firstLine(button.tooltipLines);
+            if (!said.isEmpty()) return said;
+        } catch (RuntimeException needsABuilding) {
+            // fall through to the item's own name
+        }
+        return item.getItemName().isEmpty() ? id : item.getItemName();
     }
 
     private static List<String[]> items(String owner, boolean units) {

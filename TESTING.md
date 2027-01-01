@@ -5856,3 +5856,9 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - Tried on a server: all 65 built with every block in its exact state, and were still there after a restart. Tried on a client: the tabs, the pictures, the size line, and one building (Crown Palace) previewed and placed by clicking.
 - Fixed on the way: mushroom stem walls (Wayside Tavern) never counted as placed; the client needs its own copy of each structure.
 - Not tried: the other 64 by clicking, rotated placing, placing over water (Free Port), attacking them, two players.
+
+## ron-core: triggers that disable and allow training and technology (experimental)
+- Four new effects: Disable training, Allow training, Disable technology, Allow technology. Each is about one player and one unit or technology, or all of them; the list holds everything any building can make, whether or not that building stands yet.
+- A disabled button is greyed with a red line; the server refuses the order too. It lasts until a trigger allows it again or the run ends, and a scenario match keeps it when the world is closed and opened.
+- What is already queued still finishes, research already done stays, and the "Train units" effect is not held back. Heroes are not listed.
+- Tried: GameTests (refused and accepted orders, other players unaffected, resume), and a client (greyed Villager button, the editor and its lists). Not tried: a full scenario match by a person, two players.

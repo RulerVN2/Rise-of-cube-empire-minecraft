@@ -1721,5 +1721,13 @@
   "sandbox.reignofnether.picker.scenery.village": "Làng quê",
   "sandbox.reignofnether.picker.scenery.crown": "Hoàng gia & tâm linh",
   "sandbox.reignofnether.picker.scenery.command": "Sở chỉ huy",
-  "buildings.reignofnether.scenery.tooltip": "Công trình trang trí cho bản đồ. Không có chức năng."
+  "buildings.reignofnether.scenery.tooltip": "Công trình trang trí cho bản đồ. Không có chức năng.",
+  "sandbox.reignofnether.trigger.action.lock_train": "Khoá huấn luyện",
+  "sandbox.reignofnether.trigger.action.unlock_train": "Mở khoá huấn luyện",
+  "sandbox.reignofnether.trigger.action.lock_tech": "Khoá công nghệ",
+  "sandbox.reignofnether.trigger.action.unlock_tech": "Mở khoá công nghệ",
+  "sandbox.reignofnether.trigger.all_units": "Mọi loại quân",
+  "sandbox.reignofnether.trigger.all_tech": "Mọi công nghệ",
+  "sandbox.reignofnether.trigger.field.tech": "Công nghệ",
+  "hud.reignofnether.scenario_locked": "Kịch bản đang khoá mục này"
 }

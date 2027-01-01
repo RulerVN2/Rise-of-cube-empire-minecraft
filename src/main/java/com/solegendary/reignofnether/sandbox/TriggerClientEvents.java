@@ -102,7 +102,8 @@ public class TriggerClientEvents {
         placingItem = item;
     }
 
-    public static void hud(List<TriggerHudPacket.Objective> list, int seconds, String label) {
+    public static void hud(List<TriggerHudPacket.Objective> list, int seconds, String label, List<String> locked) {
+        ProductionLocks.receive(locked);
         objectives = new ArrayList<>(list);
         countdown = seconds;
         countdownLabel = label;
@@ -319,7 +320,7 @@ public class TriggerClientEvents {
 
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut evt) {
-        hud(List.of(), 0, "");
+        hud(List.of(), 0, "", List.of());
     }
 
     static List<TriggerHudPacket.Objective> objectives() { return objectives; }

@@ -16,8 +16,10 @@ public class TriggerHudPacket {
     private final List<Objective> objectives;
     private final int seconds;
     private final String label;
+    private final List<String> locked;          // what this player may not produce
 
-    public TriggerHudPacket(List<Objective> objectives, int seconds, String label) {
+    public TriggerHudPacket(List<Objective> objectives, int seconds, String label, List<String> locked) {
+        this.locked = locked;
         this.objectives = objectives;
         this.seconds = seconds;
         this.label = label;
@@ -27,6 +29,7 @@ public class TriggerHudPacket {
         objectives = buf.readList(b -> new Objective(b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readUtf(512), b.readUtf(512)));
         seconds = buf.readVarInt();
         label = buf.readUtf(512);
+        locked = buf.readList(b -> b.readUtf(256));
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -39,10 +42,11 @@ public class TriggerHudPacket {
         });
         buf.writeVarInt(seconds);
         buf.writeUtf(label, 512);
+        buf.writeCollection(locked, (b, id) -> b.writeUtf(id, 256));
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TriggerClientEvents.hud(objectives, seconds, label)));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TriggerClientEvents.hud(objectives, seconds, label, locked)));
         ctx.get().setPacketHandled(true);
         return true;
     }

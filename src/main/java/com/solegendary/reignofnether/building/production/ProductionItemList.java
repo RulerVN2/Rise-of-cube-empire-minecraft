@@ -27,6 +27,14 @@ public class ProductionItemList {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             for (Map.Entry<ProductionItem, Keybinding> production : productions.entrySet()) {
                 StartProductionButton button = production.getKey().getStartButton(placement, production.getValue());
+                if (button != null && com.solegendary.reignofnether.sandbox.ProductionLocks.lockedHere(production.getKey())) {
+                    button.isEnabled = () -> false;                    // ROCE: taken away by the scenario, greyed out
+                    button.greyWhenDisabled = true;
+                    var lines = new ArrayList<>(button.tooltipLines == null ? List.of() : button.tooltipLines);
+                    lines.add(net.minecraft.network.chat.Component.translatable("hud.reignofnether.scenario_locked")
+                            .withStyle(net.minecraft.ChatFormatting.RED).getVisualOrderText());
+                    button.tooltipLines = lines;
+                }
                 if (button != null)
                     buttons.add(button);
             }

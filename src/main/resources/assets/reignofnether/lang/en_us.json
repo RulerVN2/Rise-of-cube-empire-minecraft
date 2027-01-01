@@ -3351,5 +3351,13 @@
   "sandbox.reignofnether.picker.scenery.village": "Village life",
   "sandbox.reignofnether.picker.scenery.crown": "Crown & faith",
   "sandbox.reignofnether.picker.scenery.command": "Command halls",
-  "buildings.reignofnether.scenery.tooltip": "Scenery for your maps. It has no function."
+  "buildings.reignofnether.scenery.tooltip": "Scenery for your maps. It has no function.",
+  "sandbox.reignofnether.trigger.action.lock_train": "Disable training",
+  "sandbox.reignofnether.trigger.action.unlock_train": "Allow training",
+  "sandbox.reignofnether.trigger.action.lock_tech": "Disable technology",
+  "sandbox.reignofnether.trigger.action.unlock_tech": "Allow technology",
+  "sandbox.reignofnether.trigger.all_units": "All units",
+  "sandbox.reignofnether.trigger.all_tech": "All technology",
+  "sandbox.reignofnether.trigger.field.tech": "Technology",
+  "hud.reignofnether.scenario_locked": "Disabled by the scenario"
 }
