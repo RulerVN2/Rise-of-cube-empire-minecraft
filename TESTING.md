@@ -5842,3 +5842,6 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 
 ## ron-core: map design notes
 - Added `docs/MAP_DESIGN.md`: rules for good looking Minecraft terrain and for classic strategy game maps, with sources. No code change; nothing to test in game.
+
+## ron-core: campaign design notes
+- Added `docs/CAMPAIGN_DESIGN.md`: campaign mission design rules with sources, and how our triggers could build common mission kinds. No code change.
