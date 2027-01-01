@@ -5824,6 +5824,6 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 ## ron-core: second sweep (crowds, ledges, warships); Bone Ram and Bastion Fork
 - Bone Ram and Bastion Fork never hit a ship that was sailing away: it drifted just out of reach during the swing, the blow was dropped and the reload spent. A swing under way now lands if the enemy is no more than 2 blocks past the reach.
 - Ledge two blocks up: every ranged unit hits (Demolisher's minimum range aside); hand to hand units cannot, as designed.
-- Crowd of five on one target: nothing stuck. Fewer than five registered for many ranged units; the likely cause is the game's own half-second hurt immunity when shots arrive together (not checked).
+- Crowd of five on one target: nothing stuck. Measured afterwards with 1, 5 and 10 attackers: shots landing together are not lost (five do five times the damage of one). Bogged, Wizard and Rocket Soldier fall short of that, likely from poison and burning not stacking and from scatter at long range (not checked).
 - Not covered: two players, looking at it in a client.
 - Check: GameTest `ramAndForkHitASailingShip`.
