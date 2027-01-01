@@ -5820,3 +5820,10 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - Left as they are (by design): minimum range of the siege units, workers not attacking on their own, hand to hand units against flyers, War Wagon unarmed.
 - Not covered by the sweep: ships, targets on ledges, crowds, two players, looking at it in a client.
 - Check: GameTest `airshipAndLavaTankReachTheirTargets`.
+
+## ron-core: second sweep (crowds, ledges, warships); Bone Ram and Bastion Fork
+- Bone Ram and Bastion Fork never hit a ship that was sailing away: it drifted just out of reach during the swing, the blow was dropped and the reload spent. A swing under way now lands if the enemy is no more than 2 blocks past the reach.
+- Ledge two blocks up: every ranged unit hits (Demolisher's minimum range aside); hand to hand units cannot, as designed.
+- Crowd of five on one target: nothing stuck. Fewer than five registered for many ranged units; the likely cause is the game's own half-second hurt immunity when shots arrive together (not checked).
+- Not covered: two players, looking at it in a client.
+- Check: GameTest `ramAndForkHitASailingShip`.

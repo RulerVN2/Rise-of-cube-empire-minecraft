@@ -838,9 +838,13 @@ public class ShipPrototype extends PathfinderMob implements Unit, AttackerUnit, 
 
     private static float yawTo(double x, double z) { return (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90; }
 
+    private static final float SWING_SLACK = 2;
+
     /** Turns bow on, starts the attack clip, and lets the shot go when the clip does. */
     private void shoot(float bearing, Aim aim) {
-        if (aim == null || reachOf(aim) > hull().range) { windUp = -1; return; }
+        // an anchor, ram or hook already swinging still lands on an enemy that has only just drifted out of reach
+        boolean swinging = windUp >= 0 && (hull().weapon == Weapon.ANCHOR || hull().weapon == Weapon.RAM || hull().weapon == Weapon.GRAPPLE);
+        if (aim == null || reachOf(aim) > hull().range + (swinging ? SWING_SLACK : 0)) { windUp = -1; return; }
         float error = Math.abs(Mth.wrapDegrees(bearing - getYRot()));
         if (windUp < 0 && cooldown == 0 && error < 8) {
             aimingSiege = siegeAim(aim);
