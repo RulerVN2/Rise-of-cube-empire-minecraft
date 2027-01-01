@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  *  Slam: hits harder and walks faster, only hand to hand, and cannot attack buildings. Model supplied by the project owner. */
 public class NetherGolemUnit extends RoceClipUnit implements RoceSiegeUnit, DirectHitShooter {
     final static public float maxHealth = 200f, movementSpeed = 0.21f, attackDamage = 11f, attacksPerSecond = 0.4f, attackRange = 14f, armorValue = 5f, rangedDamageResist = 0.2f;
-    final static public float slamDamage = 18f, slamSpeed = 0.25f, slamRange = 2.5f, throwMinRange = 3f;
+    final static public float slamDamage = 18f, slamSpeed = 0.25f, slamRange = 3f, throwMinRange = 3f;
     private static final double MELEE_REACH = 3;
     private static final EntityDataAccessor<Boolean> SLAM = SynchedEntityData.defineId(NetherGolemUnit.class, EntityDataSerializers.BOOLEAN);
     private static final Abilities ABILITIES = new Abilities();

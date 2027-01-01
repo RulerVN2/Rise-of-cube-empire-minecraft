@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /** ROCE: a ranged unit whose attack is a Blockbench clip. The attack goal only starts the clip; the shot (or blow) comes at the tick
- *  the artist drew it. An attack is dropped if the unit walks off before that tick. */
+ *  the artist drew it. An attack is dropped if the unit walks off before that tick; a blow at the enemy it is chasing is not. */
 public abstract class RoceClipUnit extends RoceVillagerSoldier {
     private static final EntityDataAccessor<Integer> ACT_AGE = SynchedEntityData.defineId(RoceClipUnit.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ACT_MELEE = SynchedEntityData.defineId(RoceClipUnit.class, EntityDataSerializers.BOOLEAN);
@@ -82,7 +82,9 @@ public abstract class RoceClipUnit extends RoceVillagerSoldier {
         int age = getActAge();
         if (age < 0) return;
         boolean melee = isActMelee();
-        if (age < releaseTick(melee)) {
+        // a hand to hand unit keeps stepping after the enemy it strikes: only a shot, or a new order, is spoiled by walking
+        boolean chasing = melee && actTarget != null && actTarget == getTarget();
+        if (age < releaseTick(melee) && !chasing) {
             double dx = getX() - actFrom.x, dz = getZ() - actFrom.z;
             if (dx * dx + dz * dz > 1.0) { this.entityData.set(ACT_AGE, -1); return; }   // ordered away
         }

@@ -5806,3 +5806,9 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 ## ron-core: Storm Roc attacks buildings
 - The Storm Roc now throws its mace at buildings (right click on one). Each mace takes about 12 building health, about 4 a second: as a Rocket Soldier or a Gyrodyne, half a Demolisher. A first figure, not balanced in play.
 - Check: `stormRocHitsBelowAndChasesFliers` also has a Storm Roc wear down an Outpost (132 of 240 in 30 s). Not looked at in a real client.
+
+## ron-core: Nether Golem and Immortal blows land on moving enemies
+- A Nether Golem in Slam stance swung at a moving enemy and dealt nothing: the blow was dropped as soon as the Golem stepped after it. The Immortal's spear had the same fault. A blow at the enemy being chased now lands; a new order still drops it, and shots are as before.
+- Slam reach 2.5 to 3 blocks, so that wide enemies such as a Steam Tank are reached.
+- Unchanged: like other hand to hand units, neither can strike an enemy two blocks up a ledge.
+- Check: GameTest `meleeBlowsLandOnMovingEnemies`. Not looked at in a real client.
