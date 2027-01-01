@@ -6658,7 +6658,7 @@ public class RoceGameTests {
         clearLeftovers(level);
     }
 
-    /** The Storm Roc hurts what stands almost under it, and flies up to a flying enemy that is out of its reach. */
+    /** The Storm Roc hurts what stands almost under it, flies up to a flying enemy that is out of its reach, and wears buildings down. */
     @GameTest(template = "empty", batch = "roce_storm_roc", timeoutTicks = 800)
     public static void stormRocHitsBelowAndChasesFliers(GameTestHelper h) {
         flatArea(h, 60, 60);
@@ -6667,6 +6667,10 @@ public class RoceGameTests {
         var hunter = anc(h, EntityRegistrar.STORM_ROC_UNIT.get(), 10, 40, "roc_c");
         var bird = tough(UnitServerEvents.spawnMob(EntityRegistrar.PHANTOM_UNIT.get(), lv, h.absolutePos(new BlockPos(36, 8, 40)), "roc_d"));
         ((net.minecraft.world.entity.Mob) bird).setNoAi(true);
+        var house = fakeBuilt(lv, com.solegendary.reignofnether.building.Buildings.OUTPOST, h.absolutePos(new BlockPos(44, 0, 4)), "roc_f");
+        standing(lv, house);
+        var breaker = anc(h, EntityRegistrar.STORM_ROC_UNIT.get(), 44, 22, "roc_e");
+        int[] built = {house.getHealth()};
         var below = new net.minecraft.world.entity.LivingEntity[1];
         h.runAfterDelay(2, () -> new UnitActionItem("roc_a", com.solegendary.reignofnether.unit.UnitAction.MOVE, -1, new int[]{roc.getId()},
                 h.absolutePos(new BlockPos(11, 0, 10)), BlockPos.ZERO).action(lv));
@@ -6674,13 +6678,17 @@ public class RoceGameTests {
             below[0] = dummy(h, 13, 10, "roc_b");
             below[0].setPos(below[0].getX(), h.absolutePos(new BlockPos(13, 1, 10)).getY(), below[0].getZ());
             new UnitActionItem("roc_a", com.solegendary.reignofnether.unit.UnitAction.ATTACK, below[0].getId(), new int[]{roc.getId()}, BlockPos.ZERO, BlockPos.ZERO).action(lv);
+            new UnitActionItem("roc_e", com.solegendary.reignofnether.unit.UnitAction.ATTACK, -1, new int[]{breaker.getId()}, BlockPos.ZERO, house.centrePos).action(lv);
             new UnitActionItem("roc_c", com.solegendary.reignofnether.unit.UnitAction.ATTACK, bird.getId(), new int[]{hunter.getId()}, BlockPos.ZERO, BlockPos.ZERO).action(lv);
         });
         h.runAfterDelay(700, () -> {
             float low = below[0].getMaxHealth() - below[0].getHealth();
             var b = (net.minecraft.world.entity.LivingEntity) bird;
             float high = b.getMaxHealth() - b.getHealth();
-            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[roc] below {}, flier {}", low, high);
+            int worn = built[0] - house.getHealth();
+            com.solegendary.reignofnether.ReignOfNether.LOGGER.info("[roc] below {}, flier {}, building {} of {}", low, high, worn, built[0]);
+            forget(house);
+            h.assertTrue(worn > 40, "the building only lost " + worn);
             h.assertTrue(low > 60, "the enemy under the roc only took " + low);
             h.assertTrue(high > 20, "the flying enemy only took " + high);
             h.succeed();

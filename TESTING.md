@@ -5802,3 +5802,7 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - An attack order on a flying enemy out of range did nothing: a flying attacker now follows it over the ground below. This also applies to the other flying units that use the same attack.
 - Unchanged: the Storm Roc still cannot attack buildings.
 - Check: GameTest `stormRocHitsBelowAndChasesFliers`. Not looked at in a real client.
+
+## ron-core: Storm Roc attacks buildings
+- The Storm Roc now throws its mace at buildings (right click on one). Each mace takes about 12 building health, about 4 a second: as a Rocket Soldier or a Gyrodyne, half a Demolisher. A first figure, not balanced in play.
+- Check: `stormRocHitsBelowAndChasesFliers` also has a Storm Roc wear down an Outpost (132 of 240 in 30 s). Not looked at in a real client.
