@@ -20,13 +20,15 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
-/** ROCE (Ancient): the Sculk Catalyst of the Ancient faction. The same structure, cost, sculk, health and Sacrifice
+/** ROCE (Ancient): the Sculk Catalyst of the Ancient faction. Its own structure; the same cost, sculk, health and Sacrifice
  *  as the original, but it does not turn the surroundings to night. The original stays with its own faction. */
 public class AncientSculkCatalyst extends SculkCatalyst {
     public final static String buildingName = "Ancient Sculk Catalyst";
 
     public AncientSculkCatalyst() {
         super();
+        ((com.solegendary.reignofnether.building.Building) this).structureName = "ancient_sculk_catalyst";   // SculkCatalyst's static field hides it
+        this.buildTimeModifier = 0.9f;          // 40 blocks, 36 in the shared drawing
         this.name = buildingName;
         setActiveAddon(NightSourceAddon.class, this, false);
     }

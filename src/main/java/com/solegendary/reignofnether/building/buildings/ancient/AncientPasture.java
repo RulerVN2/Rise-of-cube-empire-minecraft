@@ -34,6 +34,7 @@ public class AncientPasture extends Building {
         this.icon = ICON;
         this.maxHealth = 130.0d;
         this.explodeChance = 0;
+        this.buildTimeModifier = 1.08f;         // 93 blocks, 100 before the redraw
         this.startingBlockTypes.add(Blocks.DARK_OAK_FENCE);
         this.startingBlockTypes.add(Blocks.POLISHED_DEEPSLATE);
     }

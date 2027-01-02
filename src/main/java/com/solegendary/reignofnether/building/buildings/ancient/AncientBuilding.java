@@ -44,6 +44,12 @@ public class AncientBuilding extends ProductionBuilding {
             this.startingBlockTypes.add(block);
     }
 
+    /** keeps the time to put one up where it was when its drawing changed to more or fewer blocks */
+    public AncientBuilding buildTime(float modifier) {
+        this.buildTimeModifier = modifier;
+        return this;
+    }
+
     /** the core block of the pack is the building's portrait; blocks are only there once the registry has run */
     private void usePortraitCore() {
         if (core.get().isPresent())

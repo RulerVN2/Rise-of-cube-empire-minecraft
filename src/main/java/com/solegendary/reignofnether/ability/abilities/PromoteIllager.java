@@ -48,6 +48,8 @@ public class PromoteIllager extends Ability {
     private static final int BUFF_RANGE = 10;
 
     public final static DataType<LivingEntity> PROMOTED_ILLAGER = DataType.createRegistered(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "promoted_illager"), (tag, server) -> {
+        if (!tag.hasUUID("entity_uuid"))      // ROCE: saved with no captain (dead or not loaded); getUUID would crash the server
+            return null;
         UUID uuid = tag.getUUID("entity_uuid");
         for (ServerLevel level : server.getAllLevels()) {
             Entity entity = level.getEntity(uuid);

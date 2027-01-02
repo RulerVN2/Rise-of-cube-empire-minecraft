@@ -5718,3 +5718,12 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 - GameTest `warCampStandsAsDrawn`: in all four rotations no drawn block changes shape when its neighbours update. All 183 tests passed.
 - Looked at in game next to the old one and the Villager Barracks. On "The Burning Fields" (rebuilt) a Vindicator of the Riverside band came out of it; the rest of the band was not waited for.
 - War Camps already standing in old saves were not tried.
+
+## ron-core: four redrawn Ancient buildings, and a crash on loading an empty captain entry
+- Factory, Fort, Pasture and Sculk Catalyst use new drawings from a pack the owner supplied (Ancient Reborn). The Ancient Sculk Catalyst now has its own structure (`ancient_sculk_catalyst`); the Monster one is unchanged.
+- Four walls of the Fort and two fences of the Pasture were drawn with joins the game would not keep; those six block states were corrected.
+- Build time modifiers keep each as long to put up as before (Factory 1.26, Fort 0.85, Pasture 1.08, Catalyst 0.9). Health is set health and unchanged.
+- Crash fix: a Woodland Mansion saved with no captain wrote an empty entry, and reading it back threw in `PromoteIllager` (seen in a test server on a reused world).
+- GameTests `redrawnAncientBuildingsStandAsDrawn` (four rotations) and `mansionWithoutCaptainLoadsAgain`. All 185 tests passed.
+- The four new drawings were looked at in game next to the old ones, from the front, before the six-block correction. Not tried: a person building them, ancient buildings already standing in old saves.
+- Pass before `main` (these two changes on top of it): unit tests and 172 GameTests passed (the counts above are the working branch's). Real server and client: the five buildings placed and a fight of about 200 units, mean tick 18 ms, worst 37 ms, no "Can't keep up", no crash; after a restart the five stood with the same block counts. `separate_coplanar.py --check` found no overlaps. Portraits were not redrawn: no unit, ship or portrait code changed.
