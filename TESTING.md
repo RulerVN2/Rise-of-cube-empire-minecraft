@@ -5711,3 +5711,10 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 - Fits: Ashigaru, Blaze, Bogged, Evoker, Flamethrower, Headhunter, Necromancer, Pillager, Plague Doctor, Priest, Rocket Soldier, Shield Archer, Skeleton, Stray, Wildfire, Windcaller, Witch, Wizard. Militia and Immortal only with their bows out.
 - The garrison button and the right click on a tower follow the same rule.
 - Check: GameTest `onlySmallRangedUnitsFitTowers`.
+
+## ron-core: a smaller War Camp (Illager)
+- War Camp cut from 11x9, 10 high (222 blocks) to 9x8, 8 high (171 blocks): it looked far bigger than the other factions' barracks. Repeated rows were taken out; the tent, target, dummies and flag stay.
+- Health is unchanged (150, set health). Build time modifier 1.3 so it takes about as long to put up as before.
+- GameTest `warCampStandsAsDrawn`: in all four rotations no drawn block changes shape when its neighbours update. All 183 tests passed.
+- Looked at in game next to the old one and the Villager Barracks. On "The Burning Fields" (rebuilt) a Vindicator of the Riverside band came out of it; the rest of the band was not waited for.
+- War Camps already standing in old saves were not tried.
