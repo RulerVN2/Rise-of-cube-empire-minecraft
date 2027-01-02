@@ -6521,21 +6521,44 @@ public class RoceGameTests {
     /** every block of the War Camp is drawn as the game would leave it: a fence with wrong arms never counts as built */
     @GameTest(template = "empty", batch = "roce_warcamp", timeoutTicks = 200)
     public static void warCampStandsAsDrawn(GameTestHelper h) {
+        standsAsDrawn(h, com.solegendary.reignofnether.building.Buildings.WAR_CAMP);
+        h.succeed();
+    }
+    /** a Mansion that lost its captain is saved with an empty entry, which crashed the server when read back */
+    @GameTest(template = "empty", batch = "roce_warcamp", timeoutTicks = 100)
+    public static void mansionWithoutCaptainLoadsAgain(GameTestHelper h) {
+        var entry = new net.minecraft.nbt.CompoundTag();
+        entry.putString("key", "reignofnether:promoted_illager");
+        entry.put("data", new net.minecraft.nbt.CompoundTag());
+        var saved = new net.minecraft.nbt.ListTag();
+        saved.add(entry);
+        com.solegendary.reignofnether.building.data.DataStorage.read(saved, h.getLevel().getServer());
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "roce_warcamp", timeoutTicks = 200)
+    public static void redrawnAncientBuildingsStandAsDrawn(GameTestHelper h) {
+        for (var drawing : new com.solegendary.reignofnether.building.Building[] {
+                com.solegendary.reignofnether.building.Buildings.ANCIENT_FACTORY, com.solegendary.reignofnether.building.Buildings.ANCIENT_FORT,
+                com.solegendary.reignofnether.building.Buildings.ANCIENT_PASTURE, com.solegendary.reignofnether.building.Buildings.ANCIENT_SCULK_CATALYST})
+            standsAsDrawn(h, drawing);
+        h.succeed();
+    }
+    private static void standsAsDrawn(GameTestHelper h, com.solegendary.reignofnether.building.Building drawing) {
         var level = h.getLevel();
         BlockPos c = terrainPad(h);
         for (var rotation : net.minecraft.world.level.block.Rotation.values()) {
-            var camp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.WAR_CAMP,
+            var camp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(drawing,
                     c.offset(-4, 1, -4), rotation, "warcamp_test", new int[0], false, false, true, true);
             camp.getBlocks().forEach(b -> level.setBlock(b.getBlockPos(), b.getBlockState(), 18));
             for (var b : camp.getBlocks()) {
                 if (b.getBlockState().isAir()) continue;
                 var settled = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(b.getBlockState(), level, b.getBlockPos());
-                h.assertTrue(settled == b.getBlockState(), rotation + " " + b.getBlockPos().subtract(camp.originPos) + " drawn " + b.getBlockState() + " settles to " + settled);
+                h.assertTrue(settled == b.getBlockState(), drawing.structureName + " " + rotation + " " + b.getBlockPos().subtract(camp.originPos) + " drawn " + b.getBlockState() + " settles to " + settled);
             }
             camp.getBlocks().forEach(b -> level.setBlock(b.getBlockPos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18));
             com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(camp);
         }
-        h.succeed();
     }
     @AfterBatch(batch = "roce_warcamp") public static void clearAfterWarCamp(net.minecraft.server.level.ServerLevel level) {
         clearLeftovers(level);

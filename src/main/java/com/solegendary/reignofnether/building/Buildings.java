@@ -74,11 +74,11 @@ public class Buildings {
                     false, ProductionItems.GLADIATOR, ProductionItems.KIPCHACK, ProductionItems.STORM_ROC, ProductionItems.RESEARCH_ANCIENT_KIPCHACK_DISCOUNT));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_FACTORY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_factory"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_factory", "Ancient Factory", ResourceCosts.ANCIENT_FACTORY, false, 190,
-                    () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FACTORY_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES),
+                    () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FACTORY_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES).buildTime(1.26f),
                     false, ProductionItems.ORGAN_BALLISTA, ProductionItems.DEMOLISHER, ProductionItems.RESEARCH_ANCIENT_SIEGE_RANGE));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_FORT = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_fort"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_fort", "Ancient Fort", ResourceCosts.ANCIENT_FORT, false, 340,
-                    () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FORT_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_LOG),
+                    () -> com.solegendary.reignofnether.registrars.BlockRegistrar.ANCIENT_FORT_CORE, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_LOG).buildTime(0.85f),
                     false, ProductionItems.CATAPHRACT, ProductionItems.WARDEN, ProductionItems.RESEARCH_ANCIENT_BUILDING_HEALTH));
     public static final com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding ANCIENT_MONASTERY = register(ResourceLocation.fromNamespaceAndPath(ReignOfNether.MOD_ID, "ancient_monastery"),
             ancient(new com.solegendary.reignofnether.building.buildings.ancient.AncientBuilding("ancient_monastery", "Ancient Monastery", ResourceCosts.ANCIENT_MONASTERY, false, 170,
