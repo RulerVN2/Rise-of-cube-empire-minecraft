@@ -6518,6 +6518,29 @@ public class RoceGameTests {
         clearLeftovers(level);
     }
 
+    /** every block of the War Camp is drawn as the game would leave it: a fence with wrong arms never counts as built */
+    @GameTest(template = "empty", batch = "roce_warcamp", timeoutTicks = 200)
+    public static void warCampStandsAsDrawn(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos c = terrainPad(h);
+        for (var rotation : net.minecraft.world.level.block.Rotation.values()) {
+            var camp = com.solegendary.reignofnether.building.BuildingServerEvents.placeBuilding(com.solegendary.reignofnether.building.Buildings.WAR_CAMP,
+                    c.offset(-4, 1, -4), rotation, "warcamp_test", new int[0], false, false, true, true);
+            camp.getBlocks().forEach(b -> level.setBlock(b.getBlockPos(), b.getBlockState(), 18));
+            for (var b : camp.getBlocks()) {
+                if (b.getBlockState().isAir()) continue;
+                var settled = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(b.getBlockState(), level, b.getBlockPos());
+                h.assertTrue(settled == b.getBlockState(), rotation + " " + b.getBlockPos().subtract(camp.originPos) + " drawn " + b.getBlockState() + " settles to " + settled);
+            }
+            camp.getBlocks().forEach(b -> level.setBlock(b.getBlockPos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18));
+            com.solegendary.reignofnether.building.BuildingServerEvents.getBuildings().remove(camp);
+        }
+        h.succeed();
+    }
+    @AfterBatch(batch = "roce_warcamp") public static void clearAfterWarCamp(net.minecraft.server.level.ServerLevel level) {
+        clearLeftovers(level);
+    }
+
     /** a scenario takes a unit and a technology away and gives them back; the other players keep theirs */
     @GameTest(template = "empty", batch = "roce_locks", timeoutTicks = 600)
     public static void campaignTriggersLockAndUnlockProduction(GameTestHelper h) {

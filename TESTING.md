@@ -5874,3 +5874,10 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - "The Burning Fields": the raiding bands are trained at the War Camp and march in legs over the bridge; the captain and the Ravager wait in the camp. Raised clutter is kept to the edges of rises, crowns are higher and woods thinner.
 - Played to victory with scripted orders, Riverside saved and the Golem freed. 12 swordsmen over five stretches: 53 of 60 arrived before the clearing, 54 after the last build; one stretch through Oakfield still loses 4 of 12.
 - Still open: villagers wander up slopes beside a wood; long orders can miss a bridge. Not tried: a person playing.
+
+## ron-core: a smaller War Camp (Illager)
+- War Camp cut from 11x9, 10 high (222 blocks) to 9x8, 8 high (171 blocks): it looked far bigger than the other factions' barracks. Repeated rows were taken out; the tent, target, dummies and flag stay.
+- Health is unchanged (150, set health). Build time modifier 1.3 so it takes about as long to put up as before.
+- GameTest `warCampStandsAsDrawn`: in all four rotations no drawn block changes shape when its neighbours update. All 183 tests passed.
+- Looked at in game next to the old one and the Villager Barracks. On "The Burning Fields" (rebuilt) a Vindicator of the Riverside band came out of it; the rest of the band was not waited for.
+- War Camps already standing in old saves were not tried.
