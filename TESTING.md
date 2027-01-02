@@ -5867,3 +5867,10 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - Grass colour now changes by region (dry land round the war camp, meadow by the river, woods), with moss, bare earth and podzol patches, banded rock, flowers, ferns, bushes, boulders and fallen trunks.
 - Props: stalls, carts, fences, scarecrows, signposts, jetties and a boat, stumps, stakes, banners, tents, a cage, a ruined tower and a standing circle. The river's cut through the rim now steps down instead of standing as a wall. Anything raised is kept off the roads.
 - Seen in a client from above; played to victory on a server with scripted orders, Oakfield freed and Riverside saved on the way. Not tried: the Iron Golem side quest on this build, a person playing, frame rate on a real graphics card.
+
+## ron-core: Swordsman health, units off leaves, raids from the War Camp (map)
+- Swordsman health 60 → 70, everywhere in the mod.
+- The vanilla-style path finder now blocks leaf tops for units. Their leaf penalty was meant to keep them off, but units could still walk there. Small, noisy gain in one chopping measurement (17-25 logs before, 25 and 30 after, 6 villagers, 155 s), not conclusive.
+- "The Burning Fields": the raiding bands are trained at the War Camp and march in legs over the bridge; the captain and the Ravager wait in the camp. Raised clutter is kept to the edges of rises, crowns are higher and woods thinner.
+- Played to victory with scripted orders, Riverside saved and the Golem freed. 12 swordsmen over five stretches: 53 of 60 arrived before the clearing, 54 after the last build; one stretch through Oakfield still loses 4 of 12.
+- Still open: villagers wander up slopes beside a wood; long orders can miss a bridge. Not tried: a person playing.

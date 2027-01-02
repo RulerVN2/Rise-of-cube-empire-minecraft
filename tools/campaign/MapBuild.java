@@ -54,6 +54,14 @@ public class MapBuild {
         }));
     }
 
+    static int logsBefore;
+    static int logs() {
+        int n = 0;
+        for (int x = -106; x <= -70; x++) for (int z = -56; z <= 16; z++) for (int y = G + 1; y <= G + 14; y++)
+            if (lv.getBlockState(new BlockPos(x, y, z)).is(net.minecraft.tags.BlockTags.LOGS)) n++;
+        return n;
+    }
+
     // test driver only: order the player's army about and report the state
     @SubscribeEvent
     public static void drive(RegisterCommandsEvent e) {
@@ -91,13 +99,71 @@ public class MapBuild {
             } catch (java.io.IOException x) { return 0; }
             return 1;
         }));
+        e.getDispatcher().register(Commands.literal("rocewalk").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("x1", arg).then(Commands.argument("z1", arg).then(Commands.argument("x2", arg).then(Commands.argument("z2", arg).executes(c -> {
+                    lv = c.getSource().getServer().overworld();
+                    for (var u : new ArrayList<>(UnitServerEvents.getAllUnits())) u.discard();
+                    units("swordman_unit", 12, c.getArgument("x1", Integer.class), c.getArgument("z1", Integer.class), G + 1, "Dev", 0);
+                    var ids = new ArrayList<Integer>();
+                    for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof Unit un && un.getOwnerName().equals("Dev")) ids.add(u.getId());
+                    UnitServerEvents.addActionItem("Dev", com.solegendary.reignofnether.unit.UnitAction.MOVE, -1, ids.stream().mapToInt(Integer::intValue).toArray(),
+                            new BlockPos(c.getArgument("x2", Integer.class), G + 1, c.getArgument("z2", Integer.class)), BlockPos.ZERO);
+                    return 1;
+                }))))));
+        e.getDispatcher().register(Commands.literal("rocewalked").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("x", arg).then(Commands.argument("z", arg).executes(c -> {
+                    int there = 0, all = 0;
+                    for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof Unit un && un.getOwnerName().equals("Dev")) {
+                        all++;
+                        if (Math.hypot(u.getX() - c.getArgument("x", Integer.class), u.getZ() - c.getArgument("z", Integer.class)) < 10) there++;
+                    }
+                    ReignOfNether.LOGGER.info("[walk] {} of {}", there, all);
+                    return 1;
+                }))));
+        e.getDispatcher().register(Commands.literal("rocechop").requires(s -> s.hasPermission(2)).executes(c -> {
+            lv = c.getSource().getServer().overworld();
+            for (var u : new ArrayList<>(UnitServerEvents.getAllUnits())) u.discard();
+            for (var b : BuildingServerEvents.getBuildings()) if (b.originPos.getX() == -62) b.ownerName = "Dev";      // somewhere to carry it to
+            units("villager_unit", 6, -68, -22, G + 1, "Dev", 0);
+            for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof com.solegendary.reignofnether.unit.interfaces.WorkerUnit w) {
+                w.getGatherResourceGoal().setTargetResourceName(com.solegendary.reignofnether.resources.ResourceName.WOOD);
+                w.getGatherResourceGoal().setMoveTarget(new BlockPos(-76, G + 1, -20));
+            }
+            logsBefore = logs();
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("rocevill").requires(s -> s.hasPermission(2)).executes(c -> {
+            var out = new StringBuilder();
+            lv = c.getSource().getServer().overworld();
+            for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof com.solegendary.reignofnether.unit.interfaces.WorkerUnit w && u instanceof Unit un) {
+                var t = w.getGatherResourceGoal().getGatherTarget();
+                int carried = 0;
+                for (var item : un.getItems()) carried += item.getCount();
+                out.append(" | at ").append(u.blockPosition().toShortString()).append(" on ").append(lv.getBlockState(u.blockPosition().below()).getBlock().getDescriptionId().replaceAll(".*\\.", "")).append(" target ").append(t == null ? "none" : t.toShortString()).append(" carries ").append(carried);
+            }
+            ReignOfNether.LOGGER.info("[vill] {}", out);
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("rocestrip").requires(s -> s.hasPermission(2)).executes(c -> {       // experiment: the wood without leaves
+            lv = c.getSource().getServer().overworld();
+            for (int x = -108; x <= -68; x++) for (int z = -58; z <= 18; z++) for (int y = G + 1; y <= G + 16; y++)
+                if (get(x, y, z) instanceof LeavesBlock) set(x, y, z, Blocks.AIR);
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("rocechopped").requires(s -> s.hasPermission(2)).executes(c -> {
+            ReignOfNether.LOGGER.info("[chop] {} logs", logsBefore - logs());
+            return 1;
+        }));
         e.getDispatcher().register(Commands.literal("rocestate").requires(s -> s.hasPermission(2)).executes(c -> {
             var count = new TreeMap<String, Integer>();
             for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof Unit un) count.merge(un.getOwnerName() + "/" + u.getType().getDescriptionId().replaceAll(".*\\.", "").replace("_unit", ""), 1, Integer::sum);
             var fired = new ArrayList<Integer>();
-            for (int i = 0; i < 12; i++) if (TriggerServerEvents.hasFired(i)) fired.add(i);
+            for (int i = 0; i < 20; i++) if (TriggerServerEvents.hasFired(i)) fired.add(i);
             var bs = new ArrayList<String>();
             for (var b : BuildingServerEvents.getBuildings()) bs.add(b.getBuilding().name + "@" + b.originPos.getX() + "," + b.originPos.getZ() + ":" + b.ownerName + ":" + b.getHealth());
+            var foes = new ArrayList<String>();
+            for (var u : UnitServerEvents.getAllUnits()) if (u.isAlive() && u instanceof Unit un && un.getOwnerName().equals(FOE)) foes.add(u.getBlockX() + "," + u.getBlockZ());
+            ReignOfNether.LOGGER.info("[foes] {}", foes);
             ReignOfNether.LOGGER.info("[state] fired {} running {} last {} units {} buildings {}", fired, TriggerServerEvents.running(), TriggerServerEvents.lastEnd(), count, bs);
             return 1;
         }));
@@ -174,8 +240,8 @@ public class MapBuild {
         Block log = dark ? Blocks.SPRUCE_LOG : R.nextInt(4) == 0 ? Blocks.BIRCH_LOG : Blocks.OAK_LOG;
         BlockState leaf = (dark ? Blocks.SPRUCE_LEAVES : log == Blocks.BIRCH_LOG ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES)
                 .defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
-        int h = (dark ? 6 : 4) + R.nextInt(3);
-        for (int dy = (dark ? 2 : h - 2); dy <= h + 1; dy++) {
+        int h = (dark ? 9 : 7) + R.nextInt(2);          // the lowest leaves at 5 or more: lower ones let villagers climb into the crowns
+        for (int dy = (dark ? 5 : h - 2); dy <= h + 1; dy++) {
             int r = dark ? Math.max(0, (h + 1 - dy + 1) / 2 - (dy % 2 == 0 ? 1 : 0)) : dy >= h ? 1 : 2;
             if (dark && dy >= h) r = 1;
             for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
@@ -275,6 +341,17 @@ public class MapBuild {
         return G - 100;
     }
 
+    /** right against a rise, where units do not march anyway. Not against woods: villagers stand there to chop. */
+    static boolean edge(int x, int z) {
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+            if (Math.abs(dx) + Math.abs(dz) <= 2 && top(x + dx, z + dz) > G) {
+                for (int tx = -4; tx <= 4; tx++) for (int tz = -4; tz <= 4; tz++)
+                    if (get(x + tx, G + 2, z + tz).defaultBlockState().is(net.minecraft.tags.BlockTags.LOGS)) return false;
+                return true;
+            }
+        return false;
+    }
+
     static boolean free(int x, int z) { return !onRoute(x, z, -1) && top(x, z) == G && plant(x, G + 1, z) && air(x, G + 2, z); }
     /** a prop on the flat ground, dy above the grass; left out if something is there */
     static void prop(int x, int z, int dy, BlockState st) {
@@ -362,19 +439,19 @@ public class MapBuild {
                 set(x, y + 2, z, tall.defaultBlockState().setValue(DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
             } else set(x, y + 1, z, on == Blocks.MOSS_BLOCK && roll < 3 ? Blocks.MOSS_CARPET : roll < 3 ? Blocks.FERN : Blocks.GRASS);
         }
-        for (int i = 0; i < 420; i++) {                  // bushes, boulders, fallen trunks and stumps, off the roads and out of the villages
+        for (int i = 0; i < 2400; i++) {                 // bushes, boulders, fallen trunks and stumps, only along the edges of woods and rises
             int x = X0 + 4 + R.nextInt(X1 - X0 - 8), z = Z0 + 4 + R.nextInt(Z1 - Z0 - 8);
-            if (near(x, z, 2) || !free(x, z) || Math.abs(x - river(z)) < 9) continue;
+            if (near(x, z, 2) || !free(x, z) || !edge(x, z) || Math.abs(x - river(z)) < 9 || R.nextInt(3) > 0) continue;
             int kind = R.nextInt(10);
             if (kind < 5) {                              // a bush
                 Block leaf = kind == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : kind == 1 ? Blocks.AZALEA_LEAVES : kind == 2 ? Blocks.SPRUCE_LEAVES : Blocks.OAK_LEAVES;
-                for (int k = 0; k < 2 + R.nextInt(3); k++) { int px = x + R.nextInt(3) - 1, pz = z + R.nextInt(3) - 1; if (free(px, pz)) set(px, G + 1, pz, leafy(leaf)); }
+                for (int k = 0; k < 2 + R.nextInt(3); k++) { int px = x + R.nextInt(3) - 1, pz = z + R.nextInt(3) - 1; if (free(px, pz) && edge(px, pz)) set(px, G + 1, pz, leafy(leaf)); }
                 if (R.nextBoolean() && air(x, G + 2, z) && !air(x, G + 1, z)) set(x, G + 2, z, leafy(leaf));
             } else if (kind < 7) {                       // a boulder
                 for (int k = 0; k < 3 + R.nextInt(4); k++) {
                     int px = x + R.nextInt(3) - 1, pz = z + R.nextInt(3) - 1;
                     Block rock = R.nextInt(3) == 0 ? Blocks.MOSSY_COBBLESTONE : R.nextBoolean() ? Blocks.ANDESITE : Blocks.STONE;
-                    if (free(px, pz)) set(px, G + 1, pz, rock);
+                    if (free(px, pz) && edge(px, pz)) set(px, G + 1, pz, rock);
                 }
                 if (air(x, G + 2, z) && !air(x, G + 1, z)) set(x, G + 2, z, Blocks.MOSSY_COBBLESTONE);
             } else if (kind == 7) {                      // a fallen trunk
@@ -382,7 +459,7 @@ public class MapBuild {
                 Block log = R.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG;
                 for (int k = 0; k < 3 + R.nextInt(3); k++) {
                     int px = x + (east ? k : 0), pz = z + (east ? 0 : k);
-                    if (!free(px, pz)) break;
+                    if (!free(px, pz) || !edge(px, pz)) break;
                     set(px, G + 1, pz, log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, east ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z));
                 }
             } else set(x, G + 1, z, R.nextBoolean() ? Blocks.OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG);          // a stump
@@ -458,9 +535,9 @@ public class MapBuild {
         stall(-68, 6, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
         stall(-48, 4, Blocks.YELLOW_WOOL, Blocks.WHITE_WOOL);
         cart(-66, 30, Blocks.HAY_BLOCK); cart(-46, 8, Blocks.BARREL);
-        fenceRound(-46, 20, -30, 34, true);
+        for (int[] c : new int[][]{{-46, 20}, {-45, 20}, {-46, 21}, {-30, 34}, {-31, 34}, {-30, 33}}) prop(c[0], c[1], 1, Blocks.OAK_FENCE);   // what is left of the fence
         scarecrow(-40, 27);
-        int[][] litter = {{-71, 9}, {-70, 10}, {-34, 4}, {-33, 6}, {-72, 3}, {-43, 5}, {-57, 27}, {-36, -6}};
+        int[][] litter = {{-71, 9}, {-34, 4}, {-72, 3}};   // close to the ruins only
         for (int[] l : litter) prop(l[0], l[1], 1, R.nextBoolean() ? Blocks.BARREL : R.nextBoolean() ? Blocks.HAY_BLOCK : Blocks.CRAFTING_TABLE);
         for (int[] c : new int[][]{{-68, 16}, {-42, 12}, {-75, 8}}) { set(c[0], G, c[1], Blocks.NETHERRACK); prop(c[0], c[1], 1, Blocks.COBWEB); }
         prop(-34, 10, 1, Blocks.CAMPFIRE); prop(-80, 12, 1, Blocks.CAMPFIRE);
@@ -470,7 +547,7 @@ public class MapBuild {
         patch(34, 44, 6, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.COARSE_DIRT);
         stall(18, 44, Blocks.BLUE_WOOL, Blocks.WHITE_WOOL);
         cart(38, 60, Blocks.HAY_BLOCK);
-        fenceRound(14, 56, 32, 70, false);
+        for (int[] c : new int[][]{{14, 56}, {15, 56}, {14, 57}, {32, 56}, {31, 56}, {32, 57}, {14, 70}, {32, 70}}) prop(c[0], c[1], 1, Blocks.OAK_FENCE);
         scarecrow(22, 63);
         for (int[] l : new int[][]{{17, 34}, {18, 34}, {18, 35}, {52, 46}, {53, 46}}) prop(l[0], l[1], 1, Blocks.BARREL);
         prop(17, 34, 2, Blocks.BARREL);
@@ -492,14 +569,14 @@ public class MapBuild {
         patch(76, 22, 8, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL);
         for (int i = 0; i < 38; i++) {                     // stumps, some with their trunk still beside them
             int x = 48 + R.nextInt(56), z = 16 + R.nextInt(22);
-            if (!free(x, z)) continue;
+            if (!free(x, z) || !edge(x, z)) continue;
             set(x, G + 1, z, R.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG);
-            if (R.nextInt(3) == 0) for (int k = 2; k < 5 && free(x + k, z); k++)
+            if (R.nextInt(3) == 0) for (int k = 2; k < 5 && free(x + k, z) && edge(x + k, z); k++)
                 set(x + k, G + 1, z, Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X));
         }
-        for (int z = -34; z <= 10; z += 2) {               // sharpened stakes before the wall, the ramp left clear
+        for (int z = -32; z <= 10; z += 5) {               // sharpened stakes before the wall, the ramp left clear
             if (z >= -20 && z <= -4) continue;
-            prop(52, z, 1, Blocks.SPRUCE_FENCE); prop(53, z + 1, 1, Blocks.SPRUCE_FENCE);
+            prop(53, z, 1, Blocks.SPRUCE_FENCE);
         }
         for (int[] b : new int[][]{{51, -20}, {51, -4}, {62, -40}, {46, -22}}) {            // war banners
             for (int y = 1; y <= 3; y++) prop(b[0], b[1], y, Blocks.DARK_OAK_FENCE);
@@ -598,6 +675,15 @@ public class MapBuild {
     static TriggerEffect look(int x, int z) { return eff(TriggerEffect.Type.CAMERA, at(x, z), BlockPos.ZERO, 8, 1, 0, -1, "", "", "attack"); }
     static TriggerEffect spawn(String unit, int n, int x, int z, int player, int tx, int tz, String mode) {
         return eff(TriggerEffect.Type.SPAWN, new BlockPos(x, G, z), tx == 0 && tz == 0 ? BlockPos.ZERO : at(tx, tz), 10, n, player, -1, unit, "", mode);
+    }
+    /** queued at the raiders' own War Camp; they walk from its door to (x, z) */
+    static TriggerEffect train(String unit, int n, int x, int z) {
+        return eff(TriggerEffect.Type.TRAIN, BlockPos.ZERO, at(x, z), 8, n, 1, -1, unit, "", "attack");
+    }
+    /** once "enough" raiders stand within 10 of (x, z), send them on to (tx, tz): a long order loses its way at the river */
+    static Trigger leg(String name, int x, int z, int enough, int tx, int tz) {
+        return t(name, -1, 3, List.of(cond(TriggerCondition.Type.UNITS_IN_AREA, x, z, 10, enough, 1)),
+                List.of(eff(TriggerEffect.Type.ORDER, at(x, z), at(tx, tz), 10, 1, 1, -1, "", "", "attack")), Trigger.Goal.NONE);
     }
     static TriggerEffect give(int x, int z, int radius) { return eff(TriggerEffect.Type.GIVE, at(x, z), BlockPos.ZERO, radius, 1, 2, 0, "", "", "attack"); }
     static TriggerEffect res(String which, int n) { return eff(TriggerEffect.Type.RESOURCES, BlockPos.ZERO, BlockPos.ZERO, 8, n, 0, -1, which, "", "attack"); }
@@ -734,15 +820,15 @@ public class MapBuild {
         for (int x = X0 - 6; x <= X1 + 6; x += 5) for (int z = -112; z <= 111; z += 5)        // and over the hills beyond
             if ((x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2) && Math.abs(x - river(z)) > 12 && R.nextInt(3) > 0)
                 tree(x + R.nextInt(3), z + R.nextInt(3), noise(x / 30.0, z / 30.0) > 0.5);
-        forest(-88, -20, 14, 34, false, 4);
-        forest(-70, 58, 22, 12, false, 4);
-        forest(-24, -58, 22, 13, true, 4);
-        forest(-24, 14, 10, 9, false, 4);
-        forest(-14, 60, 12, 12, false, 4);
-        forest(54, -52, 18, 16, true, 4);
-        forest(74, 58, 26, 14, true, 4);
-        forest(20, -14, 8, 14, false, 4);
-        forest(92, 30, 12, 18, true, 4);
+        forest(-88, -20, 14, 34, false, 5);
+        forest(-70, 58, 22, 12, false, 5);
+        forest(-24, -58, 22, 13, true, 5);
+        forest(-24, 14, 10, 9, false, 5);
+        forest(-14, 60, 12, 12, false, 5);
+        forest(54, -52, 18, 16, true, 5);
+        forest(74, 58, 26, 14, true, 5);
+        forest(20, -14, 8, 14, false, 5);
+        forest(92, 30, 12, 18, true, 5);
         for (int x = X0; x <= X1; x += 5) for (int z = Z0; z <= Z1; z += 5)   // trees on the rim
             if (Math.min(Math.min(x - X0, X1 - x), Math.min(z - Z0, Z1 - z)) < 14 && R.nextInt(3) > 0) tree(x + R.nextInt(3), z + R.nextInt(3), noise(x / 30.0, z / 30.0) > 0.5);
         for (int i = 0; i < 2600; i++) {                  // tufts and flowers; neither gets in the way
@@ -782,6 +868,8 @@ public class MapBuild {
         units("pillager_unit", 4, 66, -18, G + 3, FOE, 1);
         units("vindicator_unit", 5, 70, -8, G + 3, FOE, 1);
         units("mounted_crossbowman_unit", 2, 78, -14, G + 3, FOE, 1);
+        units("ravager_unit", 1, 82, -12, G + 3, FOE, 1);
+        units("pillager_unit", 4, 84, -8, G + 3, FOE, 1);
 
         // the story
         TriggerServerEvents.stop();
@@ -800,9 +888,9 @@ public class MapBuild {
                 "Oakfield has burned.", "attack")), Trigger.Goal.NONE));                                                              // 3
         all.add(t("riverside raid", 2, 0, List.of(after(150)), List.of(
                 say("Smoke over Riverside! Another band is raiding it. Cross the southern bridge."),
-                spawn("vindicator_unit", 4, 48, 26, 1, 36, 42, "move"), spawn("pillager_unit", 3, 52, 30, 1, 40, 42, "move")),
+                train("Vindicator", 4, 44, 18), train("Pillager", 3, 44, 18)),
                 Trigger.Goal.NONE));                                                                                                  // 4
-        all.add(t("save riverside", 4, 0, List.of(cond(TriggerCondition.Type.AREA_CLEARED, 36, 40, 22, 1, 0)), List.of(               // 5
+        all.add(t("save riverside", 12, 0, List.of(cond(TriggerCondition.Type.AREA_CLEARED, 36, 40, 22, 1, 0)), List.of(               // 5
                 give(36, 40, 26), res("food", 250), res("wood", 300), res("ore", 200),
                 spawn("swordman_unit", 4, 34, 46, 0, 36, 44, "move"),
                 say("Riverside is saved. Its people join you, with their houses and their stores.")),
@@ -812,14 +900,14 @@ public class MapBuild {
                 say("The raiders had chained an Iron Golem. It fights for you now.")),
                 goal("Side: free the Iron Golem held in the north", "Free the Iron Golem")));
         all.add(t("raid waves", 2, 150, List.of(after(270)), List.of(                                                                // 7
-                say("Raiders from the war camp have slipped over the north bridge. They make for Oakfield!"),
-                spawn("vindicator_unit", 3, -22, -26, 1, -52, -6, "attack")), Trigger.Goal.NONE));
+                say("The war camp is arming another band. They will come for Oakfield by the north bridge!"),
+                train("Vindicator", 3, 50, 2)), Trigger.Goal.NONE));
         all.add(t("camp broken", -1, 0, List.of(gone(warCamp)), List.of(
                 eff(TriggerEffect.Type.DISABLE, BlockPos.ZERO, BlockPos.ZERO, 8, 7, 0, -1, "", "", "attack"),
                 say("Their war camp is rubble. No more raids will come.")), Trigger.Goal.NONE));                                      // 8
         all.add(t("captain", -1, 0, List.of(cond(TriggerCondition.Type.UNITS_IN_AREA, 54, -12, 14, 3, 0)), List.of(
                 say("The raid captain rides out with a Ravager. Hold the ramp!"),
-                spawn("ravager_unit", 1, 82, -12, 1, 56, -12, "move"), spawn("pillager_unit", 4, 84, -8, 1, 60, -12, "move")),
+                eff(TriggerEffect.Type.ORDER, at(84, -10).above(3), at(56, -12), 8, 1, 1, -1, "", "", "attack")),
                 Trigger.Goal.NONE));                                                                                                  // 9
         all.add(t("victory", -1, 0, List.of(gone(greatTent)), List.of(eff(TriggerEffect.Type.VICTORY, BlockPos.ZERO, BlockPos.ZERO, 8, 1, 0, -1,
                 "", "The war camp burns. The villages can sleep again.", "attack")),
@@ -827,6 +915,14 @@ public class MapBuild {
         all.add(t("riverside burned", 4, 0, List.of(gone(mill), gone(ferry)), List.of(                                                  // 11
                 eff(TriggerEffect.Type.DISABLE, BlockPos.ZERO, BlockPos.ZERO, 8, 5, 0, -1, "", "", "attack"),
                 say("Riverside has burned. There is no one left there to save.")), Trigger.Goal.NONE));
+        // 12: the Riverside band has arrived, or has had time enough to (it may be cut down on the road)
+        all.add(new Trigger("riverside reached", true, 4, 0, true, List.of(cond(TriggerCondition.Type.UNITS_IN_AREA, 36, 40, 22, 1, 1), after(150)),
+                List.of(say("Riverside needs you. Leave no raider standing there!")), Trigger.Goal.NONE));
+        all.add(leg("riverside march", 44, 18, 4, 36, 42));
+        all.add(leg("north muster", 50, 2, 3, 10, -37));
+        all.add(leg("north bridge", 10, -37, 1, -18, -35));
+        all.add(leg("north road", -18, -35, 1, -40, -10));
+        all.add(leg("north village", -40, -10, 1, -55, 8));
         for (Trigger each : all) TriggerServerEvents.add(lv, each);
         ReignOfNether.LOGGER.info("[map] triggers {} ready {}", TriggerServerEvents.triggers(lv).size(), TriggerServerEvents.ready(TriggerServerEvents.triggers(lv)));
         var items = new ArrayList<String>();

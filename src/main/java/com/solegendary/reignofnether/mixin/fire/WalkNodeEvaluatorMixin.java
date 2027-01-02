@@ -42,8 +42,8 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
             cir.setReturnValue(BlockPathTypes.WALKABLE);
         else if (block == Blocks.POINTED_DRIPSTONE || blockBelow == Blocks.POINTED_DRIPSTONE)
             cir.setReturnValue(BlockPathTypes.UNPASSABLE_RAIL);
-        else if (BlockUtils.isLeafBlock(blockStateBelow))
-            cir.setReturnValue(BlockPathTypes.DAMAGE_FIRE);
+        else if (BlockUtils.isLeafBlock(blockStateBelow))       // ROCE: DAMAGE_FIRE is walkable for units (their malus is 1), and
+            cir.setReturnValue(BlockPathTypes.BLOCKED);         // workers climbed into the crowns and stayed there
         else {
             BlockPathTypes bpt = getBlockPathTypeStatic(pLevel, new BlockPos.MutableBlockPos(pX, pY, pZ));
             if (bpt == BlockPathTypes.RAIL || bpt == BlockPathTypes.UNPASSABLE_RAIL) {
