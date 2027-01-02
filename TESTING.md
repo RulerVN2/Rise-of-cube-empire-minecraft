@@ -5727,3 +5727,7 @@ Checked: all GameTests in a clean copy. Not checked: building them by hand in a 
 - GameTests `redrawnAncientBuildingsStandAsDrawn` (four rotations) and `mansionWithoutCaptainLoadsAgain`. All 185 tests passed.
 - The four new drawings were looked at in game next to the old ones, from the front, before the six-block correction. Not tried: a person building them, ancient buildings already standing in old saves.
 - Pass before `main` (these two changes on top of it): unit tests and 172 GameTests passed (the counts above are the working branch's). Real server and client: the five buildings placed and a fight of about 200 units, mean tick 18 ms, worst 37 ms, no "Can't keep up", no crash; after a restart the five stood with the same block counts. `separate_coplanar.py --check` found no overlaps. Portraits were not redrawn: no unit, ship or portrait code changed.
+
+## ron-core: Swordsman health 70
+- Swordsman health 60 → 70, everywhere in the mod.
+- Tests on `main`: unit tests and 172 GameTests. One of three runs failed `airshipAndLavaTankReachTheirTargets` (the Lava Tank broke no block); the other two passed. That test has no Swordsman in it; why it failed once was not looked into.
