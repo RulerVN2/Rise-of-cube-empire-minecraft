@@ -33,6 +33,7 @@ import java.util.*;
  * Builder of the campaign map "The Burning Fields". Not part of the mod: to rebuild the map, copy this file into
  * src/main/java/com/solegendary/reignofnether/roce/ of a scratch copy, start a server on a flat world with 25 layers
  * (bedrock, 20 stone, 3 dirt, grass), run "/forceload add -120 -114 119 113" and then "/rocemap".
+ * "/rocetop" writes a top view of the map to map_top.ppm in the server's folder.
  * "/rocego x z", "/rocearmy" and "/rocestate" only serve to play the mission through in testing.
  */
 @Mod.EventBusSubscriber(modid = ReignOfNether.MOD_ID)
@@ -70,6 +71,24 @@ public class MapBuild {
             lv = c.getSource().getServer().overworld();
             units("swordman_unit", 24, 44, -16, G, "Dev", 0);
             units("ashigaru_unit", 12, 36, -12, G, "Dev", 0);
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("rocetop").requires(s -> s.hasPermission(2)).executes(c -> {
+            lv = c.getSource().getServer().overworld();
+            try (var out = new java.io.FileOutputStream("map_top.ppm")) {
+                out.write("P6\n240 228\n255\n".getBytes());
+                for (int z = -114; z < 114; z++) for (int x = -120; x < 120; x++) {
+                    int y = G + 24;
+                    while (y > G - 6 && (lv.getBlockState(new BlockPos(x, y, z)).getMapColor(lv, new BlockPos(x, y, z)).col == 0)) y--;
+                    var pos = new BlockPos(x, y, z);
+                    var st = lv.getBlockState(pos);
+                    var biome = lv.getBiome(pos).value();
+                    int col = st.is(Blocks.GRASS_BLOCK) || st.is(Blocks.GRASS) || st.is(Blocks.TALL_GRASS) || st.is(Blocks.FERN) || st.is(Blocks.LARGE_FERN)
+                            ? grassTint(lv.getBiome(pos)) : st.getMapColor(lv, pos).col;
+                    double shade = Math.max(0.6, Math.min(1.3, 0.92 + (y - G) * 0.025));
+                    for (int shift : new int[]{16, 8, 0}) out.write((int) Math.min(255, ((col >> shift) & 255) * shade));
+                }
+            } catch (java.io.IOException x) { return 0; }
             return 1;
         }));
         e.getDispatcher().register(Commands.literal("rocestate").requires(s -> s.hasPermission(2)).executes(c -> {
@@ -111,6 +130,11 @@ public class MapBuild {
 
     static boolean near(int x, int z, int extra) {
         for (int[] k : KEEP) if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < (k[2] + extra) * (k[2] + extra)) return true;
+        return onRoute(x, z, extra);
+    }
+
+    /** within 6 + extra of a road */
+    static boolean onRoute(int x, int z, int extra) {
         for (int i = 0; i + 1 < ROUTES.size(); i++) {
             int[] a = ROUTES.get(i), b = ROUTES.get(i + 1);
             if (a == null || b == null) continue;
@@ -232,6 +256,307 @@ public class MapBuild {
         }
     }
 
+
+    // ---- dressing: nothing here stands on a road (anything raised keeps 5 blocks from a road's middle line) ----
+    static BlockState leafy(Block b) { return b.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true); }
+    static boolean air(int x, int y, int z) { return lv.getBlockState(new BlockPos(x, y, z)).isAir(); }
+    static boolean plant(int x, int y, int z) {
+        Block b = get(x, y, z);
+        return b == Blocks.AIR || b == Blocks.GRASS || b == Blocks.DANDELION || b == Blocks.POPPY;
+    }
+
+    /** the height of the ground under anything growing or standing on it */
+    static int top(int x, int z) {
+        for (int y = G + 16; y >= G - 1; y--) {
+            BlockState st = lv.getBlockState(new BlockPos(x, y, z));
+            if (st.is(Blocks.GRASS_BLOCK) || st.is(Blocks.MOSS_BLOCK) || st.is(Blocks.COARSE_DIRT) || st.is(Blocks.PODZOL)
+                    || st.is(Blocks.ROOTED_DIRT) || st.is(Blocks.DIRT) || st.is(Blocks.STONE) || st.is(Blocks.ANDESITE)) return y;
+        }
+        return G - 100;
+    }
+
+    static boolean free(int x, int z) { return !onRoute(x, z, -1) && top(x, z) == G && plant(x, G + 1, z) && air(x, G + 2, z); }
+    /** a prop on the flat ground, dy above the grass; left out if something is there */
+    static void prop(int x, int z, int dy, BlockState st) {
+        if (!onRoute(x, z, -1) && plant(x, G + dy, z)) set(x, G + dy, z, st);
+    }
+    static void prop(int x, int z, int dy, Block b) { prop(x, z, dy, b.defaultBlockState()); }
+
+    static void patch(int cx, int cz, int r, Block... blocks) {      // a ragged flush patch on the ground
+        for (int x = cx - r; x <= cx + r; x++) for (int z = cz - r; z <= cz + r; z++) {
+            if (Math.hypot(x - cx, z - cz) + (noise(x / 2.5, z / 2.5) - 0.5) * 3 > r) continue;
+            Block old = get(x, G, z);
+            if (old == Blocks.GRASS_BLOCK || old == Blocks.MOSS_BLOCK || old == Blocks.PODZOL || old == Blocks.COARSE_DIRT) {
+                set(x, G, z, blocks[R.nextInt(blocks.length)]);
+                if (plant(x, G + 1, z)) set(x, G + 1, z, Blocks.AIR);
+            }
+        }
+    }
+
+    /** grass and leaf colours differ by region, which the game blends into soft gradients */
+    static void biomes() {
+        var server = lv.getServer();
+        var source = server.createCommandSourceStack().withSuppressedOutput();
+        for (int x = -120; x < 120; x += 4) for (int z = -112; z < 112; z += 4) {
+            double n = noise(x / 34.0 + 7, z / 34.0 + 3), m = noise(x / 13.0, z / 13.0);
+            String biome = Math.hypot(x - 76, (z + 12) * 1.1) + (m - 0.5) * 30 < 46 ? "savanna"            // dry land around the war camp
+                    : Math.abs(x - river(z)) + (m - 0.5) * 14 < 14 ? "meadow"                              // fresh along the river
+                    : n > 0.62 ? "forest" : n < 0.34 ? "birch_forest" : m > 0.72 ? "sunflower_plains" : "plains";
+            if (z < -40 && x < 70 && n > 0.45) biome = "taiga";
+            if (z > 40 && x > 56) biome = "dark_forest";
+            server.getCommands().performPrefixedCommand(source, "fillbiome " + x + " " + (G - 4) + " " + z + " " + (x + 3) + " " + (G + 23) + " " + (z + 3) + " minecraft:" + biome);
+        }
+    }
+
+    /** two turned layers of noise, so that patches do not line up with the block grid */
+    static double soft(double x, double z, double size) {
+        double u = (x * 0.8 - z * 0.6) / size, v = (x * 0.6 + z * 0.8) / size;
+        return 0.65 * noise(u, v) + 0.35 * noise(v * 2.3 + 31, u * 2.3 + 17);
+    }
+
+    static void ground() {
+        for (int x = X0 - 8; x <= X1 + 8; x++) for (int z = -114; z <= 113; z++) {
+            int y = top(x, z);
+            if (y < G) continue;
+            Block b = get(x, y, z);
+            double n = soft(x, z, 11), m = soft(x + 300, z, 4);
+            if (b == Blocks.GRASS_BLOCK) {
+                boolean shade = false;
+                for (int dy = 3; dy <= 9 && !shade; dy++) shade = lv.getBlockState(new BlockPos(x, y + dy, z)).getBlock() instanceof LeavesBlock;
+                Block to = shade ? (m > 0.55 ? Blocks.PODZOL : m < 0.25 ? Blocks.ROOTED_DIRT : null)
+                        : n > 0.62 && m > 0.44 ? Blocks.MOSS_BLOCK : n < 0.3 && m > 0.64 ? Blocks.COARSE_DIRT : m > 0.83 ? Blocks.ROOTED_DIRT : null;
+                if (to != null) {
+                    set(x, y, z, to);
+                    Block over = get(x, y + 1, z);                   // flowers do not stay on bare soil
+                    if ((over == Blocks.DANDELION || over == Blocks.POPPY || over == Blocks.GRASS) && to == Blocks.COARSE_DIRT) set(x, y + 1, z, Blocks.AIR);
+                }
+            } else if (y > G && (b == Blocks.STONE || b == Blocks.ANDESITE)) {          // bands and moss on the rocks
+                double band = noise(x / 6.0 + 50, z / 6.0);
+                Block to = m > 0.75 ? Blocks.MOSSY_COBBLESTONE : m < 0.2 ? Blocks.COBBLESTONE : band > 0.62 ? Blocks.TUFF : band < 0.3 ? Blocks.ANDESITE : null;
+                if (to != null) set(x, y, z, to);
+            }
+        }
+    }
+
+    static void plants() {
+        Block[] blooms = {Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.AZURE_BLUET, Blocks.ALLIUM, Blocks.DANDELION, Blocks.POPPY, Blocks.LILY_OF_THE_VALLEY};
+        for (int i = 0; i < 260; i++) {                  // flowers grow in drifts of one kind
+            int cx = X0 + R.nextInt(X1 - X0), cz = Z0 + R.nextInt(Z1 - Z0);
+            if (Math.hypot(cx - 76, cz + 12) < 44) continue;                                // the war camp is trampled
+            Block bloom = blooms[R.nextInt(blooms.length)];
+            for (int k = 0; k < 9; k++) {
+                int x = cx + R.nextInt(5) - 2, z = cz + R.nextInt(5) - 2;
+                if (get(x, G, z) == Blocks.GRASS_BLOCK && air(x, G + 1, z)) set(x, G + 1, z, bloom);
+            }
+        }
+        for (int i = 0; i < 5200; i++) {                 // tufts, ferns and high grass; units walk through all of them
+            int x = X0 - 6 + R.nextInt(X1 - X0 + 12), z = Z0 - 20 + R.nextInt(Z1 - Z0 + 40), y = top(x, z);
+            if (y < G || onRoute(x, z, -3) || !air(x, y + 1, z)) continue;
+            Block on = get(x, y, z);
+            if (on != Blocks.GRASS_BLOCK && on != Blocks.MOSS_BLOCK && on != Blocks.PODZOL) continue;
+            int roll = R.nextInt(12);
+            if (on == Blocks.PODZOL) set(x, y + 1, z, roll < 4 ? Blocks.FERN : roll == 4 ? Blocks.BROWN_MUSHROOM : roll == 5 ? Blocks.RED_MUSHROOM : Blocks.GRASS);
+            else if (roll == 0 && air(x, y + 2, z) && !near(x, z, 0)) {
+                Block tall = noise(x / 8.0, z / 8.0) > 0.5 ? Blocks.TALL_GRASS : Blocks.LARGE_FERN;
+                set(x, y + 1, z, tall.defaultBlockState());
+                set(x, y + 2, z, tall.defaultBlockState().setValue(DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            } else set(x, y + 1, z, on == Blocks.MOSS_BLOCK && roll < 3 ? Blocks.MOSS_CARPET : roll < 3 ? Blocks.FERN : Blocks.GRASS);
+        }
+        for (int i = 0; i < 420; i++) {                  // bushes, boulders, fallen trunks and stumps, off the roads and out of the villages
+            int x = X0 + 4 + R.nextInt(X1 - X0 - 8), z = Z0 + 4 + R.nextInt(Z1 - Z0 - 8);
+            if (near(x, z, 2) || !free(x, z) || Math.abs(x - river(z)) < 9) continue;
+            int kind = R.nextInt(10);
+            if (kind < 5) {                              // a bush
+                Block leaf = kind == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : kind == 1 ? Blocks.AZALEA_LEAVES : kind == 2 ? Blocks.SPRUCE_LEAVES : Blocks.OAK_LEAVES;
+                for (int k = 0; k < 2 + R.nextInt(3); k++) { int px = x + R.nextInt(3) - 1, pz = z + R.nextInt(3) - 1; if (free(px, pz)) set(px, G + 1, pz, leafy(leaf)); }
+                if (R.nextBoolean() && air(x, G + 2, z) && !air(x, G + 1, z)) set(x, G + 2, z, leafy(leaf));
+            } else if (kind < 7) {                       // a boulder
+                for (int k = 0; k < 3 + R.nextInt(4); k++) {
+                    int px = x + R.nextInt(3) - 1, pz = z + R.nextInt(3) - 1;
+                    Block rock = R.nextInt(3) == 0 ? Blocks.MOSSY_COBBLESTONE : R.nextBoolean() ? Blocks.ANDESITE : Blocks.STONE;
+                    if (free(px, pz)) set(px, G + 1, pz, rock);
+                }
+                if (air(x, G + 2, z) && !air(x, G + 1, z)) set(x, G + 2, z, Blocks.MOSSY_COBBLESTONE);
+            } else if (kind == 7) {                      // a fallen trunk
+                boolean east = R.nextBoolean();
+                Block log = R.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG;
+                for (int k = 0; k < 3 + R.nextInt(3); k++) {
+                    int px = x + (east ? k : 0), pz = z + (east ? 0 : k);
+                    if (!free(px, pz)) break;
+                    set(px, G + 1, pz, log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, east ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z));
+                }
+            } else set(x, G + 1, z, R.nextBoolean() ? Blocks.OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG);          // a stump
+        }
+    }
+
+    static void riverLife() {
+        for (int z = -112; z <= 111; z++) {
+            int mid = (int) Math.round(river(z));
+            if (Math.abs(z - 38) < 5 || Math.abs(z + 36) < 5) continue;                      // not under the bridges
+            for (int x = mid - 9; x <= mid + 9; x++) {
+                int d = Math.abs(x - mid);
+                if (d >= 2 && d <= 5 && get(x, G - 1, z) == Blocks.WATER) {
+                    if (d >= 4 && noise(x / 3.0, z / 5.0) > 0.62 && R.nextInt(3) == 0) set(x, G, z, Blocks.LILY_PAD);
+                    if (get(x, G - 2, z) == Blocks.SAND) { set(x, G - 2, z, R.nextInt(3) == 0 ? Blocks.CLAY : Blocks.SAND); }
+                    else if (R.nextInt(5) == 0 && get(x, G - 3, z) != Blocks.AIR) set(x, G - 2, z, Blocks.SEAGRASS);
+                    if (d == 5 && R.nextInt(23) == 0) { set(x, G - 1, z, Blocks.MOSSY_COBBLESTONE); set(x, G - 2, z, Blocks.STONE); }
+                } else if (d >= 6 && d <= 8 && !onRoute(x, z, 0) && top(x, z) == G && air(x, G + 1, z) && R.nextInt(14) == 0)
+                    set(x, G + 1, z, R.nextBoolean() ? Blocks.MOSSY_COBBLESTONE_SLAB : Blocks.FERN);
+            }
+        }
+    }
+
+    static void cart(int x, int z, Block load) {          // a hand cart: bed, wheels, shafts and what it carries
+        for (int dx = 0; dx < 3; dx++) prop(x + dx, z, 1, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        for (int side : new int[]{-1, 1}) prop(x + 1, z + side, 1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
+                .setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, side < 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.SOUTH));
+        prop(x + 3, z, 1, Blocks.OAK_FENCE);
+        prop(x, z, 2, load); prop(x + 1, z, 2, load);
+    }
+
+    static void stall(int x, int z, Block a, Block b) {   // a market stall with a striped awning
+        for (int dx : new int[]{0, 3}) for (int dz : new int[]{0, 2}) for (int y = 1; y <= 2; y++) prop(x + dx, z + dz, y, Blocks.OAK_FENCE);
+        prop(x + 1, z, 1, Blocks.BARREL); prop(x + 2, z, 1, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        prop(x + 2, z + 1, 1, Blocks.COMPOSTER);
+        for (int dx = 0; dx <= 3; dx++) for (int dz = 0; dz <= 2; dz++) prop(x + dx, z + dz, 3, dx % 2 == 0 ? a : b);
+    }
+
+    static void signpost(int x, int z) {
+        prop(x, z, 1, Blocks.OAK_FENCE); prop(x, z, 2, Blocks.OAK_FENCE); prop(x, z, 3, Blocks.OAK_PLANKS);
+        prop(x + 1, z, 3, Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, net.minecraft.core.Direction.EAST));
+        prop(x, z, 4, Blocks.LANTERN);
+    }
+
+    static void scarecrow(int x, int z) {
+        set(x, G, z, Blocks.COARSE_DIRT); set(x, G + 1, z, Blocks.OAK_FENCE); set(x, G + 2, z, Blocks.HAY_BLOCK);
+        set(x - 1, G + 2, z, Blocks.OAK_FENCE); set(x + 1, G + 2, z, Blocks.OAK_FENCE); set(x, G + 3, z, Blocks.CARVED_PUMPKIN);
+    }
+
+    static void fenceRound(int x1, int z1, int x2, int z2, boolean broken) {
+        for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) {
+            if (x != x1 && x != x2 && z != z1 && z != z2) continue;
+            if ((x == (x1 + x2) / 2 || x == (x1 + x2) / 2 + 1) && (z == z1 || z == z2)) continue;          // gaps to walk in by
+            if (broken && R.nextInt(3) == 0) continue;
+            prop(x, z, 1, Blocks.OAK_FENCE);
+        }
+    }
+
+    static void tent(int x, int z, int y, Block cloth) {   // a ridge tent, 5 wide and 4 long, open at both ends
+        for (int dz = 0; dz < 4; dz++) {
+            for (int dx = 0; dx < 5; dx++) {
+                int h = 1 + Math.min(dx, 4 - dx);
+                if (get(x + dx, y + h, z + dz) == Blocks.AIR) set(x + dx, y + h, z + dz, cloth);
+            }
+        }
+    }
+
+    static void villages() {
+        // Oakfield has just been raided
+        patch(-77, 7, 7, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRAVEL, Blocks.BLACKSTONE);
+        patch(-37, 1, 7, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRAVEL, Blocks.BLACKSTONE);
+        patch(-55, 14, 6, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.COARSE_DIRT);           // the square around the well
+        stall(-68, 6, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
+        stall(-48, 4, Blocks.YELLOW_WOOL, Blocks.WHITE_WOOL);
+        cart(-66, 30, Blocks.HAY_BLOCK); cart(-46, 8, Blocks.BARREL);
+        fenceRound(-46, 20, -30, 34, true);
+        scarecrow(-40, 27);
+        int[][] litter = {{-71, 9}, {-70, 10}, {-34, 4}, {-33, 6}, {-72, 3}, {-43, 5}, {-57, 27}, {-36, -6}};
+        for (int[] l : litter) prop(l[0], l[1], 1, R.nextBoolean() ? Blocks.BARREL : R.nextBoolean() ? Blocks.HAY_BLOCK : Blocks.CRAFTING_TABLE);
+        for (int[] c : new int[][]{{-68, 16}, {-42, 12}, {-75, 8}}) { set(c[0], G, c[1], Blocks.NETHERRACK); prop(c[0], c[1], 1, Blocks.COBWEB); }
+        prop(-34, 10, 1, Blocks.CAMPFIRE); prop(-80, 12, 1, Blocks.CAMPFIRE);
+        signpost(-68, 23);
+
+        // Riverside lives off the water and its fields
+        patch(34, 44, 6, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.COARSE_DIRT);
+        stall(18, 44, Blocks.BLUE_WOOL, Blocks.WHITE_WOOL);
+        cart(38, 60, Blocks.HAY_BLOCK);
+        fenceRound(14, 56, 32, 70, false);
+        scarecrow(22, 63);
+        for (int[] l : new int[][]{{17, 34}, {18, 34}, {18, 35}, {52, 46}, {53, 46}}) prop(l[0], l[1], 1, Blocks.BARREL);
+        prop(17, 34, 2, Blocks.BARREL);
+        for (int z : new int[]{26, 52}) {                  // two jetties and a boat
+            int mid = (int) Math.round(river(z));
+            for (int x = mid + 2; x <= mid + 8; x++) for (int dz = 0; dz <= 1; dz++)
+                set(x, G, z + dz, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.BOTTOM));
+            set(mid + 2, G + 1, z, Blocks.OAK_FENCE); set(mid + 2, G + 2, z, Blocks.LANTERN);
+            for (int dx = -1; dx <= 2; dx++) set(mid + dx, G - 1, z + 4, Blocks.DARK_OAK_PLANKS);
+            set(mid, G, z + 4, Blocks.BARREL); set(mid - 1, G, z + 4, Blocks.DARK_OAK_FENCE);
+        }
+        signpost(26, 34);
+        for (int[] f : new int[][]{{24, 49}, {25, 49}, {48, 49}, {49, 49}}) prop(f[0], f[1], 1, leafy(Blocks.FLOWERING_AZALEA_LEAVES));
+    }
+
+    static void raiders() {
+        // felled woods and churned earth around the war camp
+        patch(52, -12, 9, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.GRAVEL, Blocks.ROOTED_DIRT);
+        patch(76, 22, 8, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL);
+        for (int i = 0; i < 38; i++) {                     // stumps, some with their trunk still beside them
+            int x = 48 + R.nextInt(56), z = 16 + R.nextInt(22);
+            if (!free(x, z)) continue;
+            set(x, G + 1, z, R.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG);
+            if (R.nextInt(3) == 0) for (int k = 2; k < 5 && free(x + k, z); k++)
+                set(x + k, G + 1, z, Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X));
+        }
+        for (int z = -34; z <= 10; z += 2) {               // sharpened stakes before the wall, the ramp left clear
+            if (z >= -20 && z <= -4) continue;
+            prop(52, z, 1, Blocks.SPRUCE_FENCE); prop(53, z + 1, 1, Blocks.SPRUCE_FENCE);
+        }
+        for (int[] b : new int[][]{{51, -20}, {51, -4}, {62, -40}, {46, -22}}) {            // war banners
+            for (int y = 1; y <= 3; y++) prop(b[0], b[1], y, Blocks.DARK_OAK_FENCE);
+            prop(b[0], b[1], 4, Blocks.BLACK_BANNER);
+        }
+        tent(68, -6, G + 3, Blocks.GRAY_WOOL); tent(88, -10, G + 3, Blocks.BROWN_WOOL); tent(88, 0, G + 3, Blocks.GRAY_WOOL);
+        for (int[] c : new int[][]{{86, -18}, {72, 2}}) if (air(c[0], G + 4, c[1])) set(c[0], G + 4, c[1], Blocks.CAMPFIRE);
+        for (int[] c : new int[][]{{93, -18}, {94, -18}, {93, -17}, {61, 4}, {61, 5}}) if (air(c[0], G + 4, c[1])) set(c[0], G + 4, c[1], R.nextBoolean() ? Blocks.BARREL : Blocks.HAY_BLOCK);
+        // the cage beside the pen, and what the band took from Oakfield
+        for (int x = 20; x <= 23; x++) for (int z = -60; z <= -57; z++) {
+            if ((x == 20 || x == 23 || z == -60 || z == -57)) for (int y = 1; y <= 2; y++) prop(x, z, y, Blocks.IRON_BARS);
+            prop(x, z, 3, Blocks.DARK_OAK_SLAB);
+        }
+        cart(36, -60, Blocks.BARREL);
+        for (int[] l : new int[][]{{40, -54}, {40, -53}, {41, -54}}) prop(l[0], l[1], 1, Blocks.HAY_BLOCK);
+        patch(30, -52, 8, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.ROOTED_DIRT);
+    }
+
+    static void landmarks() {
+        // a fallen watch tower on the middle hill
+        int cx = -22, cz = 4, y = top(cx, cz);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != 2) continue;
+            int h = Math.max(1, 5 - (dx + 2) - R.nextInt(2));
+            for (int i = 1; i <= h; i++) set(cx + dx, y + i, cz + dz, R.nextInt(3) == 0 ? Blocks.MOSSY_STONE_BRICKS : R.nextInt(4) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS);
+        }
+        // an old standing circle on the eastern ridge
+        int sx = 27, sz = 8;
+        for (int a = 0; a < 360; a += 60) {
+            int x = sx + (int) Math.round(4 * Math.cos(Math.toRadians(a))), z = sz + (int) Math.round(4 * Math.sin(Math.toRadians(a))), base = top(x, z);
+            if (base < G) continue;
+            for (int i = 1; i <= 2 + R.nextInt(2); i++) set(x, base + i, z, R.nextBoolean() ? Blocks.MOSSY_COBBLESTONE : Blocks.TUFF);
+        }
+        // the ambush on the north road
+        cart(6, -30, Blocks.BARREL);
+        prop(9, -29, 1, Blocks.COBWEB); prop(5, -31, 1, Blocks.BARREL);
+        signpost(-88, 34); signpost(52, -4);
+    }
+
+    static int grassTint(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {       // the server has no grass colours
+        String name = biome.unwrapKey().map(k -> k.location().getPath()).orElse("plains");
+        return switch (name) {
+            case "forest" -> 0x79C05A; case "birch_forest" -> 0x88BB67; case "dark_forest" -> 0x507A32; case "savanna" -> 0xBFB755;
+            case "meadow" -> 0x83BB6D; case "taiga" -> 0x86B783; default -> 0x91BD59;
+        };
+    }
+
+    static void dress() {
+        biomes();
+        ground();
+        riverLife();
+        villages();
+        raiders();
+        landmarks();
+        plants();
+    }
+
     // ---- buildings and units ----
     static BuildingPlacement place(Building b, int x, int z, int y, String owner, int role) {
         BuildingPlacement bp = b.createBuildingPlacement(lv, new BlockPos(x, y, z), Rotation.NONE, owner);
@@ -325,6 +650,18 @@ public class MapBuild {
                     set(x, G, z, R.nextBoolean() ? Blocks.SAND : R.nextBoolean() ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
             }
         }
+        // where the river cuts through the rim its sides step down to it, not a sheer face
+        for (int z = -114; z <= 113; z++) {
+            int mid = (int) Math.round(river(z));
+            for (int x = mid - 22; x <= mid + 22; x++) {
+                int d = Math.abs(x - mid);
+                if (d < 6) continue;
+                int cap = G + Math.max(0, (int) Math.round((d - 5) * 0.8 + (noise(x / 4.0, z / 4.0) - 0.5) * 3));
+                if (get(x, cap + 1, z) == Blocks.AIR) continue;
+                for (int y = cap + 1; y <= G + 16; y++) set(x, y, z, Blocks.AIR);
+                if (cap > G) set(x, cap, z, Blocks.GRASS_BLOCK);
+            }
+        }
         // two stone crossings, 7 wide, flush with the banks
         for (int bz : new int[]{-36, 38}) {
             int mid = (int) Math.round(river(bz));
@@ -413,6 +750,8 @@ public class MapBuild {
             if (get(x, G, z) != Blocks.GRASS_BLOCK || get(x, G + 1, z) != Blocks.AIR) continue;
             set(x, G + 1, z, R.nextInt(9) > 1 ? Blocks.GRASS : R.nextBoolean() ? Blocks.DANDELION : Blocks.POPPY);
         }
+
+        dress();
 
         // who plays
         String[] names = {HERO, FOE, ALLY};

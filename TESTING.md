@@ -5862,3 +5862,8 @@ Not checked: two players, single-player save and quit, patrol orders watched by 
 - A disabled button is greyed with a red line; the server refuses the order too. It lasts until a trigger allows it again or the run ends, and a scenario match keeps it when the world is closed and opened.
 - What is already queued still finishes, research already done stays, and the "Train units" effect is not held back. Heroes are not listed.
 - Tried: GameTests (refused and accepted orders, other players unaffected, resume), and a client (greyed Villager button, the editor and its lists). Not tried: a full scenario match by a person, two players.
+
+## ron-core: "The Burning Fields" gets its scenery (experimental)
+- Grass colour now changes by region (dry land round the war camp, meadow by the river, woods), with moss, bare earth and podzol patches, banded rock, flowers, ferns, bushes, boulders and fallen trunks.
+- Props: stalls, carts, fences, scarecrows, signposts, jetties and a boat, stumps, stakes, banners, tents, a cage, a ruined tower and a standing circle. The river's cut through the rim now steps down instead of standing as a wall. Anything raised is kept off the roads.
+- Seen in a client from above; played to victory on a server with scripted orders, Oakfield freed and Riverside saved on the way. Not tried: the Iron Golem side quest on this build, a person playing, frame rate on a real graphics card.
